@@ -2,9 +2,9 @@
  "v": 267,
  "note": "Fajr alarm: you can now see the prayer-mat photos you saved (Fajr alarm → My codes → See my mat photos). Needs the new app update, and photos saved before it have no copy, so take them again.",
  "note_ar": "منبّه الفجر: تقدر دلوقتي تشوف صور المصلية اللي سجّلتها (منبّه الفجر ← أكوادي ← شوف صور المصلية). محتاج التحديث الجديد للتطبيق، والصور اللي اتسجّلت قبله مالهاش نسخة، فصوّرها تاني.",
- "apk": 300,
- "apk_note": "Fajr alarm: register your prayer mat with a photo (no code needed), and the volume buttons no longer silence the mission alarm. Also safer update downloads. Plus a wake-up stopwatch.",
- "apk_note_ar": "منبّه الفجر: سجّل المصلية بصورة (من غير كود)، وزراير الصوت مابقتش تسكّت منبّه المهمة. وكمان تنزيل التحديثات بقى أأمن. وكمان ساعة إيقاف للاستيقاظ.",
+ "apk": 317,
+ "apk_note": "Fajr alarm: the app now keeps a small copy of your prayer-mat photos so you can see them. Take your mat photos again after updating.",
+ "apk_note_ar": "منبّه الفجر: التطبيق بقى بيحتفظ بنسخة صغيرة من صور المصلية عشان تشوفها. صوّر المصلية تاني بعد التحديث.",
  "desk": 7,
  "desk_note": "Voice notes now get written out on the computer, offline. The first time, it downloads the speech engine once (about 190 MB).",
  "desk_note_ar": "الملاحظات الصوتية بقت بتتكتب على الكمبيوتر من غير نت. أول مرة بس هينزّل محرك الكتابة (حوالي 190 ميجا)."
