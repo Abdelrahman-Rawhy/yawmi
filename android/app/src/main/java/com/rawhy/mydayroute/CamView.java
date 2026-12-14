@@ -72,6 +72,17 @@ public class CamView extends FrameLayout implements TextureView.SurfaceTextureLi
         try { return tv.getBitmap(160, 160); } catch (Exception e) { return null; }
     }
 
+    /** v267: the preview as the user sees it, longest side <= max px, to keep a small picture of the mat. */
+    Bitmap picture(int max) {
+        if (!tv.isAvailable() || ses == null) return null;
+        try {
+            int w = tv.getWidth(), h = tv.getHeight();
+            if (w <= 0 || h <= 0) return null;
+            float s = Math.min(1f, (float) max / Math.max(w, h));
+            return tv.getBitmap(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
+        } catch (Exception e) { return null; }
+    }
+
     private void fail() {
         if (onError != null) post(onError);
     }

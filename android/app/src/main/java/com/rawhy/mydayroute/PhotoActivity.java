@@ -125,6 +125,15 @@ public class PhotoActivity extends Activity {
         }
         Intent out = new Intent();
         out.putExtra("code", PhotoMatch.encode(PhotoMatch.features(b)));
+        // v267: also send back a small JPEG so the app can show the saved mat photos
+        try {
+            Bitmap pic = cam.picture(480);
+            if (pic != null) {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                pic.compress(Bitmap.CompressFormat.JPEG, 72, bo);
+                out.putExtra("img", "data:image/jpeg;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP));
+            }
+        } catch (Exception ignored) {}
         setResult(RESULT_OK, out);
         finish();
     }

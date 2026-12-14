@@ -127,7 +127,10 @@ public class AlarmBridge extends Plugin {
         if (call == null) return;
         JSObject r = new JSObject();
         Intent d = res.getData();
-        if (res.getResultCode() == android.app.Activity.RESULT_OK && d != null && d.getStringExtra("code") != null) r.put("code", d.getStringExtra("code"));
+        if (res.getResultCode() == android.app.Activity.RESULT_OK && d != null && d.getStringExtra("code") != null) {
+            r.put("code", d.getStringExtra("code"));
+            if (d.getStringExtra("img") != null) r.put("img", d.getStringExtra("img"));
+        }
         else {
             r.put("cancel", true);
             if (d != null && d.getBooleanExtra("denied", false)) r.put("denied", true);

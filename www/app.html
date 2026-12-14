@@ -325,6 +325,11 @@ select{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--bd);color:va
 .moods button.on{filter:none;opacity:1;border-color:var(--a1);background:rgba(124,92,255,.2);transform:scale(1.05)}
 #viewer{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center}
 #viewer.on{display:flex}#viewer img,#viewer video{max-width:100%;max-height:100%}
+.fj-gal{width:100%;max-height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 64px) 18px 32px;display:flex;flex-direction:column;gap:18px;align-self:stretch}
+.fj-ph{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fj-ph img{width:100%;max-height:60vh;object-fit:contain;border-radius:18px}
+.fj-ph figcaption{color:#fff;font-weight:700;font-size:15px;text-align:center}
+.fj-noimg{width:100%;min-height:160px;border-radius:18px;background:rgba(255,255,255,.08);color:#ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;font-size:14px;line-height:1.6}
 #viewer .x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:2}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:16px auto 0}
 .pinpad button{height:62px;border-radius:20px;background:var(--s2);font-size:22px;font-weight:700}
@@ -2946,13 +2951,14 @@ function fjMs(){const F=FJ();openMenu(lL('المهمة','Mission'),[{k:'qr',labe
 function fjAf(){const F=FJ();openMenu(lL('ميعاد المنبّه','Alarm time'),[-30,-20,-10,0,10,20].map(v=>({k:String(v),label:fjAfLbl(v),sub:v<0?lL('وقت تتوضّى وتصلّي سنة الفجر','Time for wudu and the Sunnah of Fajr'):'',icon:v<0?'clock':'mosque',c:v<0?'amber':'green',on:(+F.af||0)===v})),v=>{F.af=+v||0;fjSave();setTimeout(fjOpen,150)})}
 function fjChk(){const F=FJ();openMenu(lL('سؤال «صاحي؟»','«Are you awake?» check'),[5,10,0].map(v=>({k:v,label:v?lL('بعد '+arNum(v)+' دقايق من ما توقف المنبّه',v+' min after you stop the alarm'):lL('مقفول','Off'),icon:v?'bell':'x',c:v?'blue':'violet',on:(+F.chk||0)===v})),v=>{F.chk=+v||0;fjSave();setTimeout(fjOpen,150)})}
 function fjCodes(){const F=FJ();openMenu(lL('أكوادي','My codes'),[...F.codes.map((x,i)=>({k:'c'+i,label:x.n,sub:fjIsPh(x)?lL('صورة','Photo'):/QR/.test(x.f||'QR')?'QR':lL('باركود','Barcode'),icon:fjIsPh(x)?'image':/QR/.test(x.f||'QR')?'qr':'scan',c:fjIsPh(x)?'amber':'teal'})),
+  ...(F.codes.some(fjIsPh)?[{k:'see',label:lL('شوف صور المصلية','See my mat photos'),sub:lL('الصور اللي سجّلتها للمنبّه','The photos you saved for the alarm'),icon:'image',c:'amber'}]:[]),
   ...(fjPhotoOK()?[{k:'photo',label:lL('صوّر المصلية','Take a photo of your prayer mat'),sub:lL('من غير كود: هتصوّرها تاني الفجر عشان المنبّه يقف','No code needed: you photo it again at Fajr to stop the alarm'),icon:'image',c:'amber'}]:[]),
   {k:'add',label:lL('امسح كود جديد','Scan a new code'),sub:lL('أي QR أو باركود (علبة، كتاب، ستيكر)','Any QR or barcode (a box, a book, a sticker)'),icon:'plus',c:'green'},
   {k:'make',label:lL('اعمل ستيكر QR للطباعة','Make a QR sticker to print'),sub:lL('اطبعه والزقه على سجادة الصلاة','Print it and stick it on your prayer mat'),icon:'share',c:'violet'}],k=>{
-  if(k==='add')fjAdd();else if(k==='photo')fjPhoto();else if(k==='make')fjMake();else if(/^c\d+$/.test(k))fjCode(+k.slice(1))})}
-function fjCode(i){const F=FJ(),x=F.codes[i];if(!x)return;openMenu(x.n,[{k:'ren',label:lL('غيّر الاسم','Rename'),icon:'pen',c:'blue'},{k:'del',label:lL('امسح الكود','Delete code'),icon:'trash',c:'rose'}],k=>{
- if(k==='ren')askText(lL('اسم الكود','Code name'),x.n,v=>{v=String(v||'').trim();if(!v)return;x.n=v.slice(0,40);fjSave();setTimeout(fjCodes,150)});
- else askConfirm(lL('تمسح «'+x.n+'»؟ مش هيوقف المنبّه تاني.','Delete «'+x.n+'»? It won’t stop the alarm anymore.'),lL('امسح','Delete'),()=>{F.codes.splice(i,1);fjSave();toast(lL('اتمسح','Deleted'),'trash');setTimeout(fjCodes,150)})})}
+  if(k==='add')fjAdd();else if(k==='see')fjSee();else if(k==='photo')fjPhoto();else if(k==='make')fjMake();else if(/^c\d+$/.test(k))fjCode(+k.slice(1))})}
+function fjCode(i){const F=FJ(),x=F.codes[i];if(!x)return;openMenu(x.n,[...(fjIsPh(x)?[{k:'see',label:lL('شوف الصورة','See the photo'),icon:'image',c:'amber'}]:[]),{k:'ren',label:lL('غيّر الاسم','Rename'),icon:'pen',c:'blue'},{k:'del',label:lL('امسح الكود','Delete code'),icon:'trash',c:'rose'}],k=>{
+ if(k==='see')fjSee(x.c);else if(k==='ren')askText(lL('اسم الكود','Code name'),x.n,v=>{v=String(v||'').trim();if(!v)return;x.n=v.slice(0,40);fjSave();setTimeout(fjCodes,150)});
+ else askConfirm(lL('تمسح «'+x.n+'»؟ مش هيوقف المنبّه تاني.','Delete «'+x.n+'»? It won’t stop the alarm anymore.'),lL('امسح','Delete'),()=>{if(fjIsPh(x))fjImgSet(x.c,null);F.codes.splice(i,1);fjSave();toast(lL('اتمسح','Deleted'),'trash');setTimeout(fjCodes,150)})})}
 function fjPut(text,f,name){const F=FJ();text=String(text||'').trim();if(!text)return false;if(F.codes.some(x=>x.c===text)){toast(lL('الكود ده متسجّل قبل كده','This code is already registered'),'alert');return false}
  if(F.codes.length>=20){toast(lL('أقصى حاجة 20 كود','20 codes at most'),'alert');return false}F.codes.push({n:(name||lL('كود ','Code ')+(F.codes.length+1)).slice(0,40),c:text,f:f||'QR_CODE'});fjSave();return true}
 function fjAdd(){const A=almP();if(!A||!fjNative())return;A.scan({title:lL('وجّه الكاميرا على الكود','Point the camera at the code'),cancel:lL('إلغاء','Cancel')}).then(r=>{
@@ -2961,7 +2967,14 @@ function fjAdd(){const A=almP();if(!A||!fjNative())return;A.scan({title:lL('وج
  askText(lL('سمّي الكود ده','Name this code'),F.codes.length?lL('كود ','Code ')+(F.codes.length+1):lL('سجادة الصلاة','Prayer mat'),v=>{if(fjPut(r.text,r.format,String(v||'').trim()||null)){toast(lL('الكود اتسجّل ✓','Code registered ✓'),'check');setTimeout(fjCodes,200)}})}).catch(()=>toast(lL('الماسح ماشتغلش','The scanner did not start'),'x'))}
 function fjPhoto(){const A=almP();if(!A||!fjPhotoOK())return;A.photo({title:lL('صوّر المصلية','Take a photo of your prayer mat'),hint:lL('صوّرها من المكان اللي هتقف فيه الفجر، والنور زي وقت الفجر. ممكن تسجّل 2 أو 3 صور.','Take it from where you’ll stand at Fajr, with the light like at Fajr. You can save 2 or 3 photos.'),shot:lL('📸 صوّر','📸 Take photo'),torch:lL('🔦 الكشاف','🔦 Flashlight'),cancel:lL('إلغاء','Cancel')}).then(r=>{
  if(!r||r.cancel){if(r&&r.denied)toast(lL('الكاميرا مقفولة ليومي. اسمح بيها من إعدادات الموبايل.','Camera is blocked for Yawmi. Allow it in phone settings.'),'alert');return}const n=FJ().codes.filter(fjIsPh).length;
- if(fjPut(r.code,'PHOTO',lL('صورة المصلية','Prayer mat photo')+(n?' '+(n+1):''))){buzz(true);toast(n?lL('الصورة اتسجّلت ✓','Photo saved ✓'):lL('الصورة اتسجّلت ✓ سجّل كمان واحدة من زاوية تانية عشان يبقى أدق','Photo saved ✓ Add one more from another angle for better matching'),'check');setTimeout(fjCodes,200)}}).catch(()=>toast(lL('الكاميرا ماشتغلتش','The camera did not start'),'x'))}
+ if(fjPut(r.code,'PHOTO',lL('صورة المصلية','Prayer mat photo')+(n?' '+(n+1):''))){if(r.img)fjImgSet(r.code,r.img);buzz(true);toast(n?lL('الصورة اتسجّلت ✓','Photo saved ✓'):lL('الصورة اتسجّلت ✓ سجّل كمان واحدة من زاوية تانية عشان يبقى أدق','Photo saved ✓ Add one more from another angle for better matching'),'check');setTimeout(fjCodes,200)}}).catch(()=>toast(lL('الكاميرا ماشتغلتش','The camera did not start'),'x'))}
+// v267 (Rajol Dec 15: «make me see the photos I took for prayer mats»). APK ≥ v1.3xx sends a small JPEG with the photo code;
+// kept in IndexedDB mdr-misc under 'fjimg:'+code (not in S, so backups/sync stay small). Photos saved before v267 have no picture.
+function fjImgSet(code,img){try{kvSet('fjimg:'+code,img||null)}catch(e){}}
+async function fjSee(only){const F=FJ(),L=F.codes.filter(x=>fjIsPh(x)&&(!only||x.c===only));if(!L.length)return;
+ const imgs=await Promise.all(L.map(async x=>{try{return await kvGet('fjimg:'+x.c)}catch(e){return null}}));
+ const cards=L.map((x,i)=>`<figure class="fj-ph">${imgs[i]?`<img src="${imgs[i]}" alt="">`:`<div class="fj-noimg">${ic('image',28)}<span>${lL('الصورة دي اتسجّلت قبل التحديث فمفيش نسخة منها. صوّرها تاني عشان تشوفها.','This one was saved before the update, so there’s no copy of it. Take it again to see it.')}</span></div>`}<figcaption>${esc(x.n)}</figcaption></figure>`).join('');
+ document.getElementById('viewerX').innerHTML=ic('x',18);document.getElementById('viewerIn').innerHTML=`<div class="fj-gal" dir="${S.lang==='ar'?'rtl':'ltr'}">${cards}</div>`;document.getElementById('viewer').classList.add('on')}
 function fjLvl(){const F=FJ();openMenu(lL('دقة مقارنة الصورة','Photo matching'),[[1,lL('سهلة','Easy'),lL('بتقبل صور أبعد شوية','Accepts looser photos')],[2,lL('عادية','Normal'),''],[3,lL('صارمة','Strict'),lL('لازم نفس الزاوية تقريباً','Needs almost the same angle')]].map(x=>({k:String(x[0]),label:x[1],sub:x[2],icon:'image',c:'amber',on:(F.plvl||2)===x[0]})),v=>{F.plvl=+v||2;fjSave();setTimeout(fjOpen,150)})}
 async function fjMake(){const id='YAWMI-FAJR-'+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase(),F=FJ(),nm=lL('ستيكر ','Sticker ')+(F.codes.length+1);
  const q=qrCanvas(id,14),W=q.width+80,c=document.createElement('canvas');c.width=W;c.height=W+150;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(q,40,40);
@@ -6293,7 +6306,7 @@ async function autoHomeBackup(){const H=S.home;if(!IS_NATIVE||!H||!H.key||H.auto
  if(onWifi)homeBackupNow(true);else if(H.mobile)homeBackupNow(true,H.vids!==false&&!!H.mobileVids)}
 
 // ================= AUTO-UPDATE =================
-const APP_VERSION=266;
+const APP_VERSION=267;
 const UPD='https://raw.githubusercontent.com/Abdelrahman-Rawhy/yawmi/main/update/';
 // fresh update files: GitHub API (no CDN cache) first, raw.githubusercontent as fallback
 async function updFetch(f){try{const r=await fetch('https://api.github.com/repos/Abdelrahman-Rawhy/yawmi/contents/update/'+f+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});if(r.ok)return r}catch(e){}
