@@ -2905,7 +2905,7 @@ function fjFields(){const F=FJ();return{tookT:lL('صحيت في','You woke up in
  photoB:lL('📸 صوّر المصلية','📸 Take the photo'),torchB:lL('🔦 الكشاف','🔦 Flashlight'),photoAlt:lL('صوّر المصلية بدل كده','Take a photo of the mat instead'),scanAlt:lL('امسح الكود بدل كده','Scan the code instead'),photoBack:lL('ارجع لتصوير المصلية','Back to the photo'),
  photoT:lL('روح للمصلية وصوّرها زي ما سجّلتها','Go to your prayer mat and take a photo like the one you saved'),camErr:lL('الكاميرا مش شغالة. حل مسائل بدل كده.','The camera didn’t start. Solve math instead.'),camWait:lL('استنى الكاميرا تفتح','Wait for the camera to open'),
  photoNo:lL('مش شبهها كفاية','Not close enough'),photoHint:lL('قرّب من المصلية وصوّرها من نفس الزاوية','Get closer and use the same angle'),
- solve:lL('حلّ المهمة','Solve to stop'),scanT:lL('روح امسح كود سجادة الصلاة عشان المنبّه يقف','Go scan your prayer-mat code to stop the alarm'),
+ solve:lL('حلّ المهمة','Solve to stop'),tipB:lL('💡 الطريقة السريعة','💡 Quick trick'),scanT:lL('روح امسح كود سجادة الصلاة عشان المنبّه يقف','Go scan your prayer-mat code to stop the alarm'),
  mathB:lL('مش لاقي الكود؟ حل مسائل بدل كده','Can’t find the code? Solve math instead'),scanB:lL('ارجع لمسح الكود','Back to scanning'),
  badCode:lL('الكود ده مش من أكوادك. امسح كود سجادتك.','That code isn’t one of yours. Scan your mat’s code.'),okB:lL('تأكيد','Check'),
  goodT:lL('صح! كمان واحدة','Right! One more'),wrongT:lL('مش صح، جرّب دي','Not right, try this one'),mathT:lL('حل المسائل عشان المنبّه يقف','Solve the questions to stop the alarm'),
@@ -6306,7 +6306,7 @@ async function autoHomeBackup(){const H=S.home;if(!IS_NATIVE||!H||!H.key||H.auto
  if(onWifi)homeBackupNow(true);else if(H.mobile)homeBackupNow(true,H.vids!==false&&!!H.mobileVids)}
 
 // ================= AUTO-UPDATE =================
-const APP_VERSION=268;
+const APP_VERSION=269;
 const UPD='https://raw.githubusercontent.com/Abdelrahman-Rawhy/yawmi/main/update/';
 // fresh update files: GitHub API (no CDN cache) first, raw.githubusercontent as fallback
 async function updFetch(f){try{const r=await fetch('https://api.github.com/repos/Abdelrahman-Rawhy/yawmi/contents/update/'+f+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});if(r.ok)return r}catch(e){}

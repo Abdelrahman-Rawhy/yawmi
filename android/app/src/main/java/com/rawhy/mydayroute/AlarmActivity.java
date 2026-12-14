@@ -55,6 +55,8 @@ public class AlarmActivity extends Activity {
     private JSONObject a = new JSONObject();
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Random rnd = new Random();
+    /** v269: mental-math trick for the current question (stops one step before the answer). */
+    private String tip = "";
     private TextView clock, msg, watch;
     private long rangAt;
     private FrameLayout box;
@@ -386,6 +388,30 @@ public class AlarmActivity extends Activity {
         q.setTextDirection(View.TEXT_DIRECTION_LTR);
         col.addView(q);
 
+        // v269 (Rajol Dec 15): a «Quick trick» button under each question, for people who aren't fast at math
+        TextView tipB = new TextView(this);
+        tipB.setText(s("tipB", "💡 الطريقة السريعة", "💡 Quick trick"));
+        tipB.setTextSize(15);
+        tipB.setTypeface(Typeface.DEFAULT_BOLD);
+        tipB.setTextColor(Color.parseColor("#E8B86A"));
+        tipB.setGravity(Gravity.CENTER);
+        tipB.setPadding(dp(16), dp(10), dp(16), dp(10));
+        col.addView(tipB);
+        TextView tipV = new TextView(this);
+        tipV.setTextSize(16);
+        tipV.setTextColor(Color.parseColor("#F3E6D2"));
+        tipV.setGravity(Gravity.CENTER);
+        tipV.setLineSpacing(dp(3), 1f);
+        tipV.setTextDirection(ar ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
+        GradientDrawable tb = new GradientDrawable();
+        tb.setColor(Color.parseColor("#2A2118"));
+        tb.setCornerRadius(dp(14));
+        tipV.setBackground(tb);
+        tipV.setPadding(dp(14), dp(10), dp(14), dp(10));
+        tipV.setVisibility(View.GONE);
+        col.addView(tipV, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tipB.setOnClickListener(v -> { tipV.setText(tip); tipV.setVisibility(View.VISIBLE); tipB.setVisibility(View.GONE); });
+
         EditText in = new EditText(this);
         in.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
         in.setTextSize(30);
@@ -417,6 +443,8 @@ public class AlarmActivity extends Activity {
             }
             in.setText("");
             q.setText(newQuestion());
+            tipV.setVisibility(View.GONE);
+            tipB.setVisibility(View.VISIBLE);
         };
         ok.setOnClickListener(v -> check.run());
         in.setOnEditorActionListener((v, id, e) -> { check.run(); return true; });
@@ -435,15 +463,59 @@ public class AlarmActivity extends Activity {
         if (k == 0) {
             int x = 12 + rnd.nextInt(78), y = 12 + rnd.nextInt(78);
             ans = x + y;
+            tip = addTip(x, y);
             return x + " + " + y + " = ?";
         } else if (k == 1) {
             int x = 40 + rnd.nextInt(60), y = 11 + rnd.nextInt(28);
             ans = x - y;
+            tip = subTip(x, y);
             return x + " − " + y + " = ?";
         }
         int x = 3 + rnd.nextInt(7), y = 6 + rnd.nextInt(8);
         ans = x * y;
+        tip = mulTip(x, y);
         return x + " × " + y + " = ?";
+    }
+
+    private String t(String arT, String enT) { return ar ? arT : enT; }
+
+    /** a + b: round b up when it ends in 7–9, otherwise add tens then ones. */
+    private String addTip(int a, int b) {
+        int o = b % 10, up = b + (10 - o);
+        if (o >= 7) return t(b + " قريبة من " + up + ".\nاجمع " + a + " + " + up + " = " + (a + up) + "\nوبعدين اطرح " + (up - b) + ".",
+                b + " is close to " + up + ".\nDo " + a + " + " + up + " = " + (a + up) + "\nthen take away " + (up - b) + ".");
+        int tn = (a / 10) * 10 + (b / 10) * 10, on = a % 10 + o;
+        return t("العشرات الأول: " + (a / 10) * 10 + " + " + (b / 10) * 10 + " = " + tn + "\nوبعدين الآحاد: " + a % 10 + " + " + o + " = " + on + "\nاجمع الرقمين مع بعض.",
+                "Tens first: " + (a / 10) * 10 + " + " + (b / 10) * 10 + " = " + tn + "\nThen ones: " + a % 10 + " + " + o + " = " + on + "\nNow add the two.");
+    }
+
+    /** a − b: round b up when it ends in 7–9 and give back the extra, otherwise tens then ones. */
+    private String subTip(int a, int b) {
+        int o = b % 10, up = b + (10 - o);
+        if (o >= 7) return t(b + " قريبة من " + up + ".\nاطرح " + a + " − " + up + " = " + (a - up) + "\nوبعدين رجّع " + (up - b) + " (زوّدها).",
+                b + " is close to " + up + ".\nDo " + a + " − " + up + " = " + (a - up) + "\nthen add " + (up - b) + " back.");
+        int tn = (b / 10) * 10;
+        return t("اطرح العشرات الأول: " + a + " − " + tn + " = " + (a - tn) + "\nوبعدين اطرح الآحاد: " + (a - tn) + " − " + o,
+                "Take away the tens first: " + a + " − " + tn + " = " + (a - tn) + "\nThen take away the ones: " + (a - tn) + " − " + o);
+    }
+
+    /** a × b (a 3–9, b 6–13): pick the easiest trick for these numbers. */
+    private String mulTip(int a, int b) {
+        if (b >= 10) return t("قسّم " + b + " لـ 10 + " + (b - 10) + ":\n" + a + " × 10 = " + a * 10 + "\n" + a + " × " + (b - 10) + " = " + a * (b - 10) + "\nاجمعهم.",
+                "Split " + b + " into 10 + " + (b - 10) + ":\n" + a + " × 10 = " + a * 10 + "\n" + a + " × " + (b - 10) + " = " + a * (b - 10) + "\nAdd them.");
+        if (a == 9 || b == 9) { int n = a == 9 ? b : a;
+            return t("× 9 = × 10 ناقص مرة:\n" + n + " × 10 = " + n * 10 + "\nوبعدين اطرح " + n + ".",
+                    "× 9 = × 10 minus one:\n" + n + " × 10 = " + n * 10 + "\nthen take away " + n + "."); }
+        if (a == 5 || b == 5) { int n = a == 5 ? b : a;
+            return t("× 5 = نص الـ × 10:\n" + n + " × 10 = " + n * 10 + "\nخد نصّها.", "× 5 = half of × 10:\n" + n + " × 10 = " + n * 10 + "\nnow take half."); }
+        if (a == 4 || b == 4) { int n = a == 4 ? b : a;
+            return t("× 4 = ضاعف مرتين:\n" + n + " × 2 = " + n * 2 + "\nوضاعفها تاني.", "× 4 = double it twice:\n" + n + " × 2 = " + n * 2 + "\nnow double that."); }
+        if (a == 3 || b == 3) { int n = a == 3 ? b : a;
+            return t("× 3 = الضعف + مرة كمان:\n" + n + " × 2 = " + n * 2 + "\nوبعدين زوّد " + n + ".", "× 3 = double, plus one more:\n" + n + " × 2 = " + n * 2 + "\nthen add " + n + "."); }
+        // 6, 7, 8 × 6, 7, 8: from × 10, take away the rest
+        int big = Math.max(a, b), sm = Math.min(a, b), d = 10 - big;
+        return t(big + " = 10 − " + d + ":\n" + sm + " × 10 = " + sm * 10 + "\n" + sm + " × " + d + " = " + sm * d + "\nاطرح التانية من الأولى.",
+                big + " = 10 − " + d + ":\n" + sm + " × 10 = " + sm * 10 + "\n" + sm + " × " + d + " = " + sm * d + "\nTake the second from the first.");
     }
 
     private void win(String how) {
