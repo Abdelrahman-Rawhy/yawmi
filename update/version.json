@@ -2,9 +2,9 @@
  "v": 274,
  "note": "After you install an app update, a «Yawmi updated ✓ Tap to open» notification shows, since Android closes the app while it installs (needs the new app update).",
  "note_ar": "بعد ما تنزّل تحديث للتطبيق، هيظهرلك إشعار «يومي اتحدّث ✓ دوس عشان تفتحه»، لأن أندرويد بيقفل التطبيق وهو بيتثبّت (محتاج التحديث الجديد للتطبيق).",
- "apk": 325,
- "apk_note": "Fajr alarm: opens the photo camera first if you saved mat photos, and test alarms ring quietly (about 25%). Real alarms stay loud.",
- "apk_note_ar": "منبّه الفجر: بيفتح كاميرا التصوير الأول لو سجّلت صور للمصلية، ومنبّهات التجربة بترن بصوت واطي (حوالي 25%). المنبّهات الحقيقية فاضلة عالية.",
+ "apk": 327,
+ "apk_note": "After an update installs, a «Yawmi updated ✓ Tap to open» notification shows. Plus: photo mode first for the Fajr alarm, and quiet test alarms.",
+ "apk_note_ar": "بعد ما التحديث يتثبّت، هيظهر إشعار «يومي اتحدّث ✓ دوس عشان تفتحه». وكمان: منبّه الفجر بيفتح التصوير الأول، ومنبّهات التجربة بصوت واطي.",
  "desk": 7,
  "desk_note": "Voice notes now get written out on the computer, offline. The first time, it downloads the speech engine once (about 190 MB).",
  "desk_note_ar": "الملاحظات الصوتية بقت بتتكتب على الكمبيوتر من غير نت. أول مرة بس هينزّل محرك الكتابة (حوالي 190 ميجا)."
