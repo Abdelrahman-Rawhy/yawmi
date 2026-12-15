@@ -79,6 +79,7 @@ public class AlarmBridge extends Plugin {
             a.put("snooze", call.getString("snooze", "Snooze"));
             a.put("snz", 5);
             a.put("link", "");
+            a.put("test", true); // v272: test alarms ring quietly (Rajol Dec 15)
             // v247: extra fields (e.g. a Fajr mission test: mission, codes, mn and its labels)
             JSObject ex = call.getObject("extra", null);
             if (ex != null) {

@@ -1,7 +1,7 @@
 {
- "v": 271,
- "note": "Fajr alarm: after you finish «Try the mission now», Yawmi opens again instead of going to the home screen.",
- "note_ar": "منبّه الفجر: بعد ما تخلّص «جرّب المهمة دلوقتي»، يومي بيفتح تاني بدل ما يرجعك للشاشة الرئيسية.",
+ "v": 272,
+ "note": "Test alarms («Try the mission now», «Try the alarm») now ring quietly, at about a quarter of the volume (needs the new app update). Real alarms stay loud. Also: after the test mission, Yawmi opens again.",
+ "note_ar": "منبّهات التجربة («جرّب المهمة دلوقتي» و«جرّب المنبّه») بقت بترن بصوت واطي، حوالي ربع الصوت (محتاج التحديث الجديد للتطبيق). المنبّهات الحقيقية فاضلة عالية. وكمان: بعد مهمة التجربة يومي بيفتح تاني.",
  "apk": 321,
  "apk_note": "Fajr alarm: pick math answers from 4 choices (turn it on in the alarm settings), a «Quick trick» under each question, and you can see your prayer-mat photos (take them again after updating).",
  "apk_note_ar": "منبّه الفجر: اختار إجابة المسألة من 4 (شغّلها من إعدادات المنبّه)، و«الطريقة السريعة» تحت كل مسألة، وتقدر تشوف صور المصلية (صوّرها تاني بعد التحديث).",

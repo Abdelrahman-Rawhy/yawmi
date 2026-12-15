@@ -633,7 +633,8 @@ public class AlarmActivity extends Activity {
             if (am != null) {
                 int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
                 origVol = am.getStreamVolume(AudioManager.STREAM_ALARM);
-                keepVol = Math.max(origVol, (int) Math.ceil(max * 0.8));
+                // v272: a test alarm (AlarmBridge.test) rings at about 25% so trying it isn't scary; real alarms stay at 80%+
+                keepVol = a.optBoolean("test", false) ? Math.max(1, (int) Math.ceil(max * 0.25)) : Math.max(origVol, (int) Math.ceil(max * 0.8));
                 am.setStreamVolume(AudioManager.STREAM_ALARM, keepVol, 0);
                 h.postDelayed(this::holdVolume, 1500);
             }
