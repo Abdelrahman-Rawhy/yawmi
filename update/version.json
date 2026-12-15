@@ -2,9 +2,9 @@
  "v": 270,
  "note": "Fajr alarm: turning it off is harder now. You pick «next one only», «3 days» (comes back by itself) or «for good» (I'll ask you every day to bring it back), then read a reminder and solve one question. New setting: pick the math answer from 4 choices (one wrong pick starts you over). Plus «💡 Quick trick» under each question.",
  "note_ar": "منبّه الفجر: قفله بقى أصعب. هتختار «المرة الجاية بس» أو «3 أيام» (يرجع لوحده) أو «على طول» (هسألك كل يوم ترجّعه)، وبعدين تقرا تذكير وتحل مسألة. إعداد جديد: اختار إجابة المسألة من 4 (غلطة واحدة ترجّعك للأول). وكمان «💡 الطريقة السريعة» تحت كل مسألة.",
- "apk": 320,
- "apk_note": "Fajr alarm: «Quick trick» under each math question shows a fast mental-math way to solve it. The app also keeps a small copy of your prayer-mat photos so you can see them (take them again after updating).",
- "apk_note_ar": "منبّه الفجر: «الطريقة السريعة» تحت كل مسألة بتوريك طريقة حساب ذهني سريعة. وكمان التطبيق بقى بيحتفظ بنسخة صغيرة من صور المصلية عشان تشوفها (صوّرها تاني بعد التحديث).",
+ "apk": 321,
+ "apk_note": "Fajr alarm: pick math answers from 4 choices (turn it on in the alarm settings), a «Quick trick» under each question, and you can see your prayer-mat photos (take them again after updating).",
+ "apk_note_ar": "منبّه الفجر: اختار إجابة المسألة من 4 (شغّلها من إعدادات المنبّه)، و«الطريقة السريعة» تحت كل مسألة، وتقدر تشوف صور المصلية (صوّرها تاني بعد التحديث).",
  "desk": 7,
  "desk_note": "Voice notes now get written out on the computer, offline. The first time, it downloads the speech engine once (about 190 MB).",
  "desk_note_ar": "الملاحظات الصوتية بقت بتتكتب على الكمبيوتر من غير نت. أول مرة بس هينزّل محرك الكتابة (حوالي 190 ميجا)."
