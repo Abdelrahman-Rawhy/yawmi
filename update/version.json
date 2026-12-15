@@ -1,7 +1,7 @@
 {
- "v": 273,
- "note": "Fajr alarm: if you saved prayer-mat photos, the alarm now opens the photo camera first (not the code scanner). Test alarms ring quietly. Needs the new app update.",
- "note_ar": "منبّه الفجر: لو سجّلت صور للمصلية، المنبّه بقى بيفتح كاميرا التصوير الأول (مش ماسح الكود). ومنبّهات التجربة بترن بصوت واطي. محتاج التحديث الجديد للتطبيق.",
+ "v": 274,
+ "note": "After you install an app update, a «Yawmi updated ✓ Tap to open» notification shows, since Android closes the app while it installs (needs the new app update).",
+ "note_ar": "بعد ما تنزّل تحديث للتطبيق، هيظهرلك إشعار «يومي اتحدّث ✓ دوس عشان تفتحه»، لأن أندرويد بيقفل التطبيق وهو بيتثبّت (محتاج التحديث الجديد للتطبيق).",
  "apk": 325,
  "apk_note": "Fajr alarm: opens the photo camera first if you saved mat photos, and test alarms ring quietly (about 25%). Real alarms stay loud.",
  "apk_note_ar": "منبّه الفجر: بيفتح كاميرا التصوير الأول لو سجّلت صور للمصلية، ومنبّهات التجربة بترن بصوت واطي (حوالي 25%). المنبّهات الحقيقية فاضلة عالية.",

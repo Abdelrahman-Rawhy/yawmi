@@ -318,6 +318,32 @@ public class AlarmKit {
 
     public static class Boot extends BroadcastReceiver {
         @Override
-        public void onReceive(Context c, Intent i) { restore(c); }
+        public void onReceive(Context c, Intent i) {
+            restore(c);
+            // v274 (Rajol Dec 15): installing an update closes Yawmi and Android can't reopen it by itself,
+            // so after an update show a «Yawmi updated, tap to open» notification instead.
+            if (i != null && Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) updated(c);
+        }
+    }
+
+    static void updated(Context c) {
+        try {
+            boolean ar = isAr(c);
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            String CHU = "yawmi_updated";
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHU) == null)
+                nm.createNotificationChannel(new NotificationChannel(CHU, ar ? "تحديثات التطبيق" : "App updates", NotificationManager.IMPORTANCE_DEFAULT));
+            Intent open = new Intent(c, MainActivity.class);
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            PendingIntent pi = PendingIntent.getActivity(c, 77, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHU) : new Notification.Builder(c);
+            b.setSmallIcon(R.drawable.ic_stat_route)
+             .setContentTitle(ar ? "يومي اتحدّث ✓" : "Yawmi updated ✓")
+             .setContentText(ar ? "دوس عشان تفتحه" : "Tap to open it")
+             .setContentIntent(pi)
+             .setAutoCancel(true);
+            nm.notify(7707, b.build());
+        } catch (Exception ignored) {}
     }
 }
