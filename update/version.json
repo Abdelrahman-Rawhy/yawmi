@@ -1,7 +1,7 @@
 {
- "v": 270,
- "note": "Fajr alarm: turning it off is harder now. You pick «next one only», «3 days» (comes back by itself) or «for good» (I'll ask you every day to bring it back), then read a reminder and solve one question. New setting: pick the math answer from 4 choices (one wrong pick starts you over). Plus «💡 Quick trick» under each question.",
- "note_ar": "منبّه الفجر: قفله بقى أصعب. هتختار «المرة الجاية بس» أو «3 أيام» (يرجع لوحده) أو «على طول» (هسألك كل يوم ترجّعه)، وبعدين تقرا تذكير وتحل مسألة. إعداد جديد: اختار إجابة المسألة من 4 (غلطة واحدة ترجّعك للأول). وكمان «💡 الطريقة السريعة» تحت كل مسألة.",
+ "v": 271,
+ "note": "Fajr alarm: after you finish «Try the mission now», Yawmi opens again instead of going to the home screen.",
+ "note_ar": "منبّه الفجر: بعد ما تخلّص «جرّب المهمة دلوقتي»، يومي بيفتح تاني بدل ما يرجعك للشاشة الرئيسية.",
  "apk": 321,
  "apk_note": "Fajr alarm: pick math answers from 4 choices (turn it on in the alarm settings), a «Quick trick» under each question, and you can see your prayer-mat photos (take them again after updating).",
  "apk_note_ar": "منبّه الفجر: اختار إجابة المسألة من 4 (شغّلها من إعدادات المنبّه)، و«الطريقة السريعة» تحت كل مسألة، وتقدر تشوف صور المصلية (صوّرها تاني بعد التحديث).",

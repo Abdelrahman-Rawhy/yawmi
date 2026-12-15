@@ -3002,7 +3002,9 @@ async function fjMake(){const id='YAWMI-FAJR-'+Math.random().toString(36).slice(
  x.fillStyle='#0B0B1F';x.textAlign='center';x.font='bold 44px system-ui,sans-serif';x.fillText(lL('يومي · الفجر','Yawmi · Fajr'),W/2,W+60);x.font='28px system-ui,sans-serif';x.fillStyle='#555';x.fillText(id,W/2,W+110);
  if(!fjPut(id,'QR_CODE',nm))return;toast(lL('اتسجّل. اطبعه والزقه على سجادة الصلاة','Registered. Print it and stick it on your prayer mat'),'check');
  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));await shareBlob(blob,'yawmi-fajr-'+(F.codes.length)+'.png',lL('ستيكر منبّه الفجر','Fajr alarm sticker'))}catch(e){}}
-function fjTest(){const A=almP();if(!A||!fjNative())return;const x=Object.assign(fjFields(),{chk:0,day:''});
+// v271 (Rajol Dec 15: «why the app closes after the scan»): the test alarm had link:'', so after solving it the alarm screen closed to the
+// home screen. Now it opens Yawmi again (Faith → Prayers). openApp() still skips this when the phone is locked.
+function fjTest(){const A=almP();if(!A||!fjNative())return;const x=Object.assign(fjFields(),{chk:0,day:'',link:'com.rawhy.mydayroute://open/prayers'});
  A.test({sec:10,title:lL('🕌 تجربة مهمة الفجر','🕌 Fajr mission test'),body:x.mission==='qr'?lL('امسح كود من أكوادك عشان يقف.','Scan one of your codes to stop it.'):lL('حل المسائل عشان يقف.','Solve the questions to stop it.'),stop:lL('إيقاف','Stop'),snooze:'',extra:x})
   .then(()=>toast(lL('هيرن بعد 10 ثواني. جرّب تقفل الشاشة.','It will ring in 10 seconds. Try locking the screen.'),'clock')).catch(()=>toast(lL('المنبّه ماشتغلش','The alarm did not start'),'x'));almPerm()}
 function fjSkip(){const F=FJ(),nx=fjNext();if(!nx){toast(lL('مفيش منبّه جاي','No alarm coming up'),'clock');return}
@@ -6327,7 +6329,7 @@ async function autoHomeBackup(){const H=S.home;if(!IS_NATIVE||!H||!H.key||H.auto
  if(onWifi)homeBackupNow(true);else if(H.mobile)homeBackupNow(true,H.vids!==false&&!!H.mobileVids)}
 
 // ================= AUTO-UPDATE =================
-const APP_VERSION=270;
+const APP_VERSION=271;
 const UPD='https://raw.githubusercontent.com/Abdelrahman-Rawhy/yawmi/main/update/';
 // fresh update files: GitHub API (no CDN cache) first, raw.githubusercontent as fallback
 async function updFetch(f){try{const r=await fetch('https://api.github.com/repos/Abdelrahman-Rawhy/yawmi/contents/update/'+f+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});if(r.ok)return r}catch(e){}
