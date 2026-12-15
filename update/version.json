@@ -1,7 +1,7 @@
 {
- "v": 269,
- "note": "Fajr alarm math: tap «💡 Quick trick» under a question to see a fast mental-math way to solve it (needs the new app update). Also: Arabic adhkar parts read right-to-left in English mode, and you can see your saved prayer-mat photos.",
- "note_ar": "مسائل منبّه الفجر: دوس «💡 الطريقة السريعة» تحت المسألة عشان تشوف طريقة حساب ذهني سريعة تحلها بيها (محتاج التحديث الجديد للتطبيق). وكمان: أجزاء الأذكار العربي بقت من اليمين في الوضع الإنجليزي، وتقدر تشوف صور المصلية.",
+ "v": 270,
+ "note": "Fajr alarm: turning it off is harder now. You pick «next one only», «3 days» (comes back by itself) or «for good» (I'll ask you every day to bring it back), then read a reminder and solve one question. New setting: pick the math answer from 4 choices (one wrong pick starts you over). Plus «💡 Quick trick» under each question.",
+ "note_ar": "منبّه الفجر: قفله بقى أصعب. هتختار «المرة الجاية بس» أو «3 أيام» (يرجع لوحده) أو «على طول» (هسألك كل يوم ترجّعه)، وبعدين تقرا تذكير وتحل مسألة. إعداد جديد: اختار إجابة المسألة من 4 (غلطة واحدة ترجّعك للأول). وكمان «💡 الطريقة السريعة» تحت كل مسألة.",
  "apk": 320,
  "apk_note": "Fajr alarm: «Quick trick» under each math question shows a fast mental-math way to solve it. The app also keeps a small copy of your prayer-mat photos so you can see them (take them again after updating).",
  "apk_note_ar": "منبّه الفجر: «الطريقة السريعة» تحت كل مسألة بتوريك طريقة حساب ذهني سريعة. وكمان التطبيق بقى بيحتفظ بنسخة صغيرة من صور المصلية عشان تشوفها (صوّرها تاني بعد التحديث).",

@@ -2888,7 +2888,7 @@ async function almPerm(){const A=almP();if(!A)return;try{const r=await A.status(
 function almTest(){const A=almP();if(!A){toast(lL('حدّث التطبيق الأول: الإعدادات ← حول التطبيق ← تحديث','Update the app first: Settings → About → Update'),'rocket');return}
  A.test({sec:10,title:lL('⏰ تجربة المنبّه','⏰ Alarm test'),body:lL('لو سامعه يبقى المنبّه شغال. اضغط إيقاف.','If you can hear this, the alarm works. Tap Stop.'),stop:lL('إيقاف','Stop'),snooze:lL('غفوة 5 دقايق','Snooze 5 min')}).then(()=>toast(lL('هيرن بعد 10 ثواني. جرّب تقفل الشاشة.','It will ring in 10 seconds. Try locking the screen.'),'clock')).catch(()=>toast(lL('المنبّه ماشتغلش','The alarm did not start'),'x'));almPerm()}
 // After Stop on the alarm screen: log the wake / end the nap at the time it was stopped (once per stop).
-function almCheck(){const A=almP();if(!A)return;try{fjPull()}catch(e){}A.last().then(r=>{if(!r||!r.at||r.at<=(+S._almSeen||0))return;S._almSeen=r.at;save();if(Date.now()-r.at>3*36e5)return;const H=LF().he;
+function almCheck(){const A=almP();if(!A)return;try{fjPull();fjBack();fjNag()}catch(e){}A.last().then(r=>{if(!r||!r.at||r.at<=(+S._almSeen||0))return;S._almSeen=r.at;save();if(Date.now()-r.at>3*36e5)return;const H=LF().he;
  if(/alarm=fjchk/.test(r.link||'')){toast(lL('عاش! إنت صاحي للفجر 💪','Great, you’re up for Fajr 💪'),'flame');return}
  if(/alarm=wake/.test(r.link||'')&&H.slOn){go('today');slWake(r.at)}else if(/alarm=nap/.test(r.link||'')&&H.slNap){go('today');slNapEnd()}}).catch(()=>{})}
 
@@ -2905,7 +2905,7 @@ function fjFields(){const F=FJ();return{tookT:lL('صحيت في','You woke up in
  photoB:lL('📸 صوّر المصلية','📸 Take the photo'),torchB:lL('🔦 الكشاف','🔦 Flashlight'),photoAlt:lL('صوّر المصلية بدل كده','Take a photo of the mat instead'),scanAlt:lL('امسح الكود بدل كده','Scan the code instead'),photoBack:lL('ارجع لتصوير المصلية','Back to the photo'),
  photoT:lL('روح للمصلية وصوّرها زي ما سجّلتها','Go to your prayer mat and take a photo like the one you saved'),camErr:lL('الكاميرا مش شغالة. حل مسائل بدل كده.','The camera didn’t start. Solve math instead.'),camWait:lL('استنى الكاميرا تفتح','Wait for the camera to open'),
  photoNo:lL('مش شبهها كفاية','Not close enough'),photoHint:lL('قرّب من المصلية وصوّرها من نفس الزاوية','Get closer and use the same angle'),
- solve:lL('حلّ المهمة','Solve to stop'),tipB:lL('💡 الطريقة السريعة','💡 Quick trick'),scanT:lL('روح امسح كود سجادة الصلاة عشان المنبّه يقف','Go scan your prayer-mat code to stop the alarm'),
+ solve:lL('حلّ المهمة','Solve to stop'),tipB:lL('💡 الطريقة السريعة','💡 Quick trick'),mc:!!F.mc,wrongMc:lL('مش صح، هنبدأ من الأول','Not right, starting over'),scanT:lL('روح امسح كود سجادة الصلاة عشان المنبّه يقف','Go scan your prayer-mat code to stop the alarm'),
  mathB:lL('مش لاقي الكود؟ حل مسائل بدل كده','Can’t find the code? Solve math instead'),scanB:lL('ارجع لمسح الكود','Back to scanning'),
  badCode:lL('الكود ده مش من أكوادك. امسح كود سجادتك.','That code isn’t one of yours. Scan your mat’s code.'),okB:lL('تأكيد','Check'),
  goodT:lL('صح! كمان واحدة','Right! One more'),wrongT:lL('مش صح، جرّب دي','Not right, try this one'),mathT:lL('حل المسائل عشان المنبّه يقف','Solve the questions to stop the alarm'),
@@ -2913,7 +2913,7 @@ function fjFields(){const F=FJ();return{tookT:lL('صحيت في','You woke up in
 function fjAt(day){const c=curCity(),pt=prayerTimes(day,c[1],c[2]);return atTime(day,pt.fajr).getTime()+(+FJ().af||0)*60000}
 // Next alarm still to ring: {k, at} (skipped / already solved days don't count)
 function fjNext(now){const F=FJ();now=now||Date.now();for(let d=0;d<8;d++){const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()+d);const k=keyOf(day);if(F.log[k])continue;let at;try{at=fjAt(day)}catch(e){continue}if(at>now+5000)return{k,at}}return null}
-function fjAlarms(now){const F=FJ();if(!F.on||!fjNative())return[];const out=[],L='com.rawhy.mydayroute://open/prayers?alarm=',x=fjFields();
+function fjAlarms(now){const F=FJ();if(!F.on&&F.backAt&&today()>=F.backAt){F.on=true;F.backAt='';F.offAll=0;save()}if(!F.on||!fjNative())return[];const out=[],L='com.rawhy.mydayroute://open/prayers?alarm=',x=fjFields();
  for(let d=0;d<7;d++){const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()+d);const k=keyOf(day);if(F.log[k])continue;let at;try{at=fjAt(day)}catch(e){continue}if(at<=now+5000)continue;
   out.push(Object.assign({id:40+d,at,day:k,title:lL('🕌 الفجر','🕌 Fajr'),body:x.mission==='qr'?lL('الصلاة خير من النوم. قوم امسح الكود.','Prayer is better than sleep. Get up and scan the code.'):lL('الصلاة خير من النوم. حل المسائل وقوم.','Prayer is better than sleep. Solve the questions and get up.'),
    link:L+'fajr',stop:lL('إيقاف','Stop'),snooze:'',snz:0,chk:+F.chk||0,chkT:lL('☀️ صاحي؟','☀️ Are you awake?'),chkB:lL('اتأكد إنك مارجعتش تنام. قوم صلّي الفجر.','Make sure you didn’t fall back asleep. Go pray Fajr.'),chkS:lL('أنا صاحي','I’m awake'),chkL:L+'fjchk'},x))}
@@ -2942,10 +2942,13 @@ function fjOpen(){if(!fjNative()){toast(lL('نزّل التحديث الجديد
   {k:'ms',label:F.ms==='qr'?(n&&F.codes.every(fjIsPh)?lL('المهمة: صوّر المصلية','Mission: photo of the mat'):lL('المهمة: امسح كود','Mission: scan a code')):lL('المهمة: مسائل حساب','Mission: math'),sub:F.ms==='qr'?(n?lL('أي كود من أكوادك يوقفه، والحساب احتياطي','Any of your codes stops it; math is the backup'):lL('سجّل كود الأول، ولحد كده هيبقى مسائل','Register a code first; until then it’s math')):lL('حل '+arNum(F.mn)+' مسائل','Solve '+F.mn+' questions'),icon:F.ms==='qr'?'qr':'grid',c:'violet'},
   {k:'codes',label:lL('أكوادي','My codes')+' ('+arNum(n)+')',sub:n?F.codes.map(x=>x.n).join('، '):lL('سجّل كود سجادة الصلاة','Register your prayer-mat code'),icon:'scan',c:'teal'},
   ...(F.codes.some(fjIsPh)?[{k:'lvl',label:lL('دقة الصورة: ','Photo matching: ')+[lL('سهلة','Easy'),lL('عادية','Normal'),lL('صارمة','Strict')][(F.plvl||2)-1],icon:'image',c:'amber'}]:[]),
+  {k:'mc',label:F.mc?lL('الإجابة: اختار من 4','Answers: pick from 4'):lL('الإجابة: اكتب الرقم','Answers: type the number'),sub:F.mc?lL('غلطة واحدة ترجّعك للأول','One wrong pick starts you over'):lL('أو اختار من 4 إجابات','Or pick from 4 answers'),icon:'grid',c:'teal'},
   {k:'af',label:lL('الميعاد: ','Time: ')+fjAfTxt(),icon:'mosque',c:'green'},
   {k:'chk',label:F.chk?lL('سؤال «صاحي؟» بعد '+arNum(F.chk)+' دقايق','«Are you awake?» check after '+F.chk+' min'):lL('سؤال «صاحي؟»: مقفول','«Are you awake?» check: off'),icon:'bell',c:'blue'},
   {k:'test',label:lL('جرّب المهمة دلوقتي','Try the mission now'),sub:lL('هيرن بعد 10 ثواني','Rings in 10 seconds'),icon:'sparkles',c:'rose'}],k=>{
-  if(k==='on'){F.on=!F.on;if(F.on&&!F.since)F.since=today();fjSave();if(F.on){almPerm();if(F.ms==='qr'&&!F.codes.length){toast(lL('سجّل كود سجادة الصلاة عشان المهمة تشتغل','Register your prayer-mat code for the mission'),'qr');setTimeout(fjCodes,250);return}const nx=fjNext();toast(lL('منبّه الفجر شغال','Fajr alarm is on')+(nx?' · '+fjTimeTxt(nx.at):''),'clock')}setTimeout(fjOpen,200)}
+  if(k==='on'&&F.on){fjOff();return}
+  if(k==='mc'){F.mc=!F.mc;fjSave();toast(F.mc?lL('هتختار من 4 إجابات','You’ll pick from 4 answers'):lL('هتكتب الرقم','You’ll type the number'),'grid');setTimeout(fjOpen,200);return}
+  if(k==='on'){F.on=!F.on;F.offAll=0;F.backAt='';if(F.on&&!F.since)F.since=today();fjSave();if(F.on){almPerm();if(F.ms==='qr'&&!F.codes.length){toast(lL('سجّل كود سجادة الصلاة عشان المهمة تشتغل','Register your prayer-mat code for the mission'),'qr');setTimeout(fjCodes,250);return}const nx=fjNext();toast(lL('منبّه الفجر شغال','Fajr alarm is on')+(nx?' · '+fjTimeTxt(nx.at):''),'clock')}setTimeout(fjOpen,200)}
   else if(k==='ms')fjMs();else if(k==='codes')fjCodes();else if(k==='lvl')fjLvl();else if(k==='af')fjAf();else if(k==='chk')fjChk();else if(k==='test')fjTest()})}
 function fjMs(){const F=FJ();openMenu(lL('المهمة','Mission'),[{k:'qr',label:lL('امسح كود أو صوّر المصلية','Scan a code or photo the mat'),sub:lL('QR أو باركود، أو صورة للمصلية نفسها','A QR or barcode, or a photo of the prayer mat itself'),icon:'qr',c:'violet',on:F.ms==='qr'},{k:'math',label:lL('مسائل حساب','Math questions'),sub:lL('حل 3 مسائل عشان يقف','Solve 3 questions to stop it'),icon:'grid',c:'teal',on:F.ms==='math'}],k=>{F.ms=k;fjSave();if(k==='qr'&&!F.codes.length)setTimeout(fjCodes,150);else setTimeout(fjOpen,150)})}
 function fjAf(){const F=FJ();openMenu(lL('ميعاد المنبّه','Alarm time'),[-30,-20,-10,0,10,20].map(v=>({k:String(v),label:fjAfLbl(v),sub:v<0?lL('وقت تتوضّى وتصلّي سنة الفجر','Time for wudu and the Sunnah of Fajr'):'',icon:v<0?'clock':'mosque',c:v<0?'amber':'green',on:(+F.af||0)===v})),v=>{F.af=+v||0;fjSave();setTimeout(fjOpen,150)})}
@@ -2975,6 +2978,24 @@ async function fjSee(only){const F=FJ(),L=F.codes.filter(x=>fjIsPh(x)&&(!only||x
  const imgs=await Promise.all(L.map(async x=>{try{return await kvGet('fjimg:'+x.c)}catch(e){return null}}));
  const cards=L.map((x,i)=>`<figure class="fj-ph">${imgs[i]?`<img src="${imgs[i]}" alt="">`:`<div class="fj-noimg">${ic('image',28)}<span>${lL('الصورة دي اتسجّلت قبل التحديث فمفيش نسخة منها. صوّرها تاني عشان تشوفها.','This one was saved before the update, so there’s no copy of it. Take it again to see it.')}</span></div>`}<figcaption>${esc(x.n)}</figcaption></figure>`).join('');
  document.getElementById('viewerX').innerHTML=ic('x',18);document.getElementById('viewerIn').innerHTML=`<div class="fj-gal" dir="${S.lang==='ar'?'rtl':'ltr'}">${cards}</div>`;document.getElementById('viewer').classList.add('on')}
+// v270 (Rajol Dec 15: «make it hard to close it, النفس الأمارة بالسوء والشيطان»). Turning the alarm off asks: next one only /
+// 3 days (comes back by itself, F.backAt) / for good (F.offAll: asks every day after it to bring it back) / keep it on.
+// Turning it off needs a reminder screen + one math question. fjBack() runs from almCheck and fjAlarms.
+function fjOff(){const F=FJ();openMenu(lL('تقفل منبّه الفجر؟','Turn off the Fajr alarm?'),[
+  {k:'keep',label:lL('لا، خلّيه شغال 💪','No, keep it on 💪'),sub:lL('النفس والشيطان مش هيكسبوا','Don’t let your nafs and Shaytan win'),icon:'check',c:'green'},
+  {k:'once',label:lL('المرة الجاية بس','Just the next one'),sub:lL('يرجع لوحده بعدها','It comes back by itself after'),icon:'rotate',c:'teal'},
+  {k:'d3',label:lL('3 أيام','3 days'),sub:lL('يرجع لوحده بعد 3 أيام','Comes back by itself after 3 days'),icon:'clock',c:'amber'},
+  {k:'all',label:lL('على طول','For good'),sub:lL('هسألك كل يوم ترجّعه','I’ll ask you every day to bring it back'),icon:'x',c:'rose'}],k=>{
+  if(k==='keep'){toast(lL('عاش! الشيطان خسر المرة دي 💪','Well done! Shaytan lost this one 💪'),'check');return}
+  if(k==='once'){fjSkip();return}
+  fjOffGate(()=>{F.on=false;F.offAll=k==='all'?1:0;F.backAt=k==='d3'?tdAdd(today(),3):'';F.nagD=today();fjSave();
+   toast(k==='d3'?lL('اتقفل. هيرجع لوحده بعد 3 أيام','Off. It comes back by itself in 3 days'):lL('اتقفل. هسألك بكرة ترجّعه','Off. I’ll ask you tomorrow to bring it back'),'clock')})})}
+function fjOffGate(cb){const a=12+Math.floor(Math.random()*78),b=12+Math.floor(Math.random()*78);
+ askConfirm(lL('﴿وَقُرْآنَ الْفَجْرِ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾ (الإسراء: 78)\nمتأكد إنك عايز تقفله؟','“Indeed, the recitation of dawn is ever witnessed.” (Al-Isra 17:78)\nAre you sure you want to turn it off?'),lL('أيوه، كمّل','Yes, continue'),()=>{
+  setTimeout(()=>askNumber(lL('عشان تقفله، حل: ','To turn it off, solve: ')+a+' + '+b,0,v=>{if(+v===a+b)cb();else toast(lL('مش صح، المنبّه فاضل شغال 🙂','Not right, the alarm stays on 🙂'),'clock')},0,999,1),300)},true)}
+function fjBack(){const F=FJ();if(!F.on&&F.backAt&&today()>=F.backAt){F.on=true;F.backAt='';F.offAll=0;save();window._almK='';try{almSync()}catch(e){}toast(lL('منبّه الفجر رجع شغال ✓','The Fajr alarm is back on ✓'),'clock');return true}return false}
+function fjNag(){const F=FJ();if(F.on||!F.offAll||F.nagD===today()||!fjNative())return;F.nagD=today();save();
+ setTimeout(()=>askConfirm(lL('منبّه الفجر مقفول. ترجّعه؟\n«مَن صلّى الصبحَ فهو في ذمّةِ الله» (رواه مسلم)','Your Fajr alarm is off. Bring it back?\n“Whoever prays Fajr is under Allah’s protection.” (Muslim)'),lL('رجّعه','Bring it back'),()=>{F.on=true;F.offAll=0;fjSave();toast(lL('منبّه الفجر رجع ✓','Fajr alarm is back ✓'),'clock')}),1500)}
 function fjLvl(){const F=FJ();openMenu(lL('دقة مقارنة الصورة','Photo matching'),[[1,lL('سهلة','Easy'),lL('بتقبل صور أبعد شوية','Accepts looser photos')],[2,lL('عادية','Normal'),''],[3,lL('صارمة','Strict'),lL('لازم نفس الزاوية تقريباً','Needs almost the same angle')]].map(x=>({k:String(x[0]),label:x[1],sub:x[2],icon:'image',c:'amber',on:(F.plvl||2)===x[0]})),v=>{F.plvl=+v||2;fjSave();setTimeout(fjOpen,150)})}
 async function fjMake(){const id='YAWMI-FAJR-'+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase(),F=FJ(),nm=lL('ستيكر ','Sticker ')+(F.codes.length+1);
  const q=qrCanvas(id,14),W=q.width+80,c=document.createElement('canvas');c.width=W;c.height=W+150;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(q,40,40);
@@ -6306,7 +6327,7 @@ async function autoHomeBackup(){const H=S.home;if(!IS_NATIVE||!H||!H.key||H.auto
  if(onWifi)homeBackupNow(true);else if(H.mobile)homeBackupNow(true,H.vids!==false&&!!H.mobileVids)}
 
 // ================= AUTO-UPDATE =================
-const APP_VERSION=269;
+const APP_VERSION=270;
 const UPD='https://raw.githubusercontent.com/Abdelrahman-Rawhy/yawmi/main/update/';
 // fresh update files: GitHub API (no CDN cache) first, raw.githubusercontent as fallback
 async function updFetch(f){try{const r=await fetch('https://api.github.com/repos/Abdelrahman-Rawhy/yawmi/contents/update/'+f+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});if(r.ok)return r}catch(e){}

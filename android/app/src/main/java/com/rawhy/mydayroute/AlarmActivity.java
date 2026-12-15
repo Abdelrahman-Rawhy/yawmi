@@ -57,6 +57,7 @@ public class AlarmActivity extends Activity {
     private final Random rnd = new Random();
     /** v269: mental-math trick for the current question (stops one step before the answer). */
     private String tip = "";
+    private interface IntCb { void on(int n); }
     private TextView clock, msg, watch;
     private long rangAt;
     private FrameLayout box;
@@ -430,14 +431,44 @@ public class AlarmActivity extends Activity {
         Button ok = btn(s("okB", "تأكيد", "Check"), Color.parseColor("#C9963F"), Color.parseColor("#1E1610"));
         col.addView(ok);
 
-        Runnable check = () -> {
-            String v = in.getText().toString().trim();
-            int n;
-            try { n = Integer.parseInt(v); } catch (Exception e) { n = Integer.MIN_VALUE; }
+        // v270 (Rajol Dec 15): «choose» answers. With a.mc the input is hidden and 4 answer buttons show instead.
+        // A wrong pick resets the count to 0, so guessing doesn't stop the alarm faster.
+        final boolean mc = a.optBoolean("mc", false);
+        final Button[] chB = new Button[4];
+        if (mc) {
+            in.setVisibility(View.GONE);
+            ok.setVisibility(View.GONE);
+            for (int r = 0; r < 2; r++) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                rlp.topMargin = dp(r == 0 ? 12 : 0);
+                col.addView(row, rlp);
+                for (int c = 0; c < 2; c++) {
+                    Button b = btn("", Color.parseColor("#3A2C1F"), Color.WHITE);
+                    b.setTextSize(26);
+                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, dp(68), 1f);
+                    blp.topMargin = dp(10);
+                    if (c == 0) blp.setMarginEnd(dp(10));
+                    row.addView(b, blp);
+                    chB[r * 2 + c] = b;
+                }
+            }
+        }
+        final IntCb[] answer = new IntCb[1];
+        final Runnable fill = () -> {
+            if (!mc) return;
+            int[] o = choices();
+            for (int i = 0; i < 4; i++) { final int v = o[i]; chB[i].setText(String.valueOf(v)); chB[i].setOnClickListener(x -> answer[0].on(v)); }
+        };
+        answer[0] = n -> {
             if (n == ans) {
                 solved++;
                 if (solved >= need) { win("math"); return; }
                 msg.setText(s("goodT", "صح! كمان واحدة", "Right! One more") + "  (" + solved + "/" + need + ")");
+            } else if (mc) {
+                solved = 0;
+                msg.setText(s("wrongMc", "مش صح، هنبدأ من الأول", "Not right, starting over") + "  (" + solved + "/" + need + ")");
             } else {
                 msg.setText(s("wrongT", "مش صح، جرّب دي", "Not right, try this one") + "  (" + solved + "/" + need + ")");
             }
@@ -445,13 +476,21 @@ public class AlarmActivity extends Activity {
             q.setText(newQuestion());
             tipV.setVisibility(View.GONE);
             tipB.setVisibility(View.VISIBLE);
+            fill.run();
+        };
+        Runnable check = () -> {
+            String v = in.getText().toString().trim();
+            int n;
+            try { n = Integer.parseInt(v); } catch (Exception e) { n = Integer.MIN_VALUE; }
+            answer[0].on(n);
         };
         ok.setOnClickListener(v -> check.run());
         in.setOnEditorActionListener((v, id, e) -> { check.run(); return true; });
         q.setText(newQuestion());
+        fill.run();
         msg.setText(s("mathT", "حل المسائل عشان المنبّه يقف", "Solve the questions to stop the alarm") + "  (" + solved + "/" + need + ")");
-        in.requestFocus();
-        h.postDelayed(() -> {
+        if (!mc) in.requestFocus();
+        if (!mc) h.postDelayed(() -> {
             InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
             if (im != null) try { im.showSoftInput(in, InputMethodManager.SHOW_IMPLICIT); } catch (Exception ignored) {}
         }, 300);
@@ -478,6 +517,25 @@ public class AlarmActivity extends Activity {
     }
 
     private String t(String arT, String enT) { return ar ? arT : enT; }
+
+    /** 4 answer choices: the right one plus close wrong ones (±1, ±2, ±10, swapped digits), shuffled. */
+    private int[] choices() {
+        java.util.LinkedHashSet<Integer> set = new java.util.LinkedHashSet<>();
+        set.add(ans);
+        int sw = ans >= 10 && ans < 100 ? (ans % 10) * 10 + ans / 10 : -1;
+        int[] near = {ans + 10, ans - 10, ans + 1, ans - 1, sw, ans + 2, ans - 2, ans + 11, ans - 9};
+        java.util.List<Integer> pool = new java.util.ArrayList<>();
+        for (int v : near) if (v >= 0 && v != ans) pool.add(v);
+        java.util.Collections.shuffle(pool, rnd);
+        for (int v : pool) { if (set.size() >= 4) break; set.add(v); }
+        int extra = 3;
+        while (set.size() < 4) set.add(ans + extra++);
+        java.util.List<Integer> l = new java.util.ArrayList<>(set);
+        java.util.Collections.shuffle(l, rnd);
+        int[] o = new int[4];
+        for (int i = 0; i < 4; i++) o[i] = l.get(i);
+        return o;
+    }
 
     /** a + b: round b up when it ends in 7–9, otherwise add tens then ones. */
     private String addTip(int a, int b) {
