@@ -2,9 +2,9 @@
  "v": 269,
  "note": "Fajr alarm math: tap «💡 Quick trick» under a question to see a fast mental-math way to solve it (needs the new app update). Also: Arabic adhkar parts read right-to-left in English mode, and you can see your saved prayer-mat photos.",
  "note_ar": "مسائل منبّه الفجر: دوس «💡 الطريقة السريعة» تحت المسألة عشان تشوف طريقة حساب ذهني سريعة تحلها بيها (محتاج التحديث الجديد للتطبيق). وكمان: أجزاء الأذكار العربي بقت من اليمين في الوضع الإنجليزي، وتقدر تشوف صور المصلية.",
- "apk": 317,
- "apk_note": "Fajr alarm: the app now keeps a small copy of your prayer-mat photos so you can see them. Take your mat photos again after updating.",
- "apk_note_ar": "منبّه الفجر: التطبيق بقى بيحتفظ بنسخة صغيرة من صور المصلية عشان تشوفها. صوّر المصلية تاني بعد التحديث.",
+ "apk": 320,
+ "apk_note": "Fajr alarm: «Quick trick» under each math question shows a fast mental-math way to solve it. The app also keeps a small copy of your prayer-mat photos so you can see them (take them again after updating).",
+ "apk_note_ar": "منبّه الفجر: «الطريقة السريعة» تحت كل مسألة بتوريك طريقة حساب ذهني سريعة. وكمان التطبيق بقى بيحتفظ بنسخة صغيرة من صور المصلية عشان تشوفها (صوّرها تاني بعد التحديث).",
  "desk": 7,
  "desk_note": "Voice notes now get written out on the computer, offline. The first time, it downloads the speech engine once (about 190 MB).",
  "desk_note_ar": "الملاحظات الصوتية بقت بتتكتب على الكمبيوتر من غير نت. أول مرة بس هينزّل محرك الكتابة (حوالي 190 ميجا)."
