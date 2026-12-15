@@ -209,8 +209,10 @@ public class AlarmActivity extends Activity {
         root.addView(alt);
 
         if (!"qr".equals(a.optString("mission"))) startMath();
-        else if (hasScan()) startScan();
+        // v273 (Rajol Dec 15: «I took pics, not barcodes, so why does it open the scanner?»): photos come first when there are any;
+        // «Scan the code instead» is still offered under the camera.
         else if (hasPhoto()) startPhoto();
+        else if (hasScan()) startScan();
         else startMath();
     }
 
