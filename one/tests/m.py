@@ -9,7 +9,7 @@ async def main():
      for lang in['en','ar']:
       c=await b.new_context(viewport={'width':vp[0],'height':vp[1]},timezone_id='Africa/Cairo',is_mobile=True,has_touch=True,device_scale_factor=2);g=await c.new_page();E=[];g.on('pageerror',lambda e:E.append(str(e)))
       await g.route('https://**',lambda x:x.abort());await g.goto('file://'+O+'index.html');await g.wait_for_timeout(400)
-      if lang=='ar':await g.tap('#lang');await g.wait_for_timeout(300)
+      if lang=='ar':await g.evaluate("document.getElementById('lang').click()");await g.wait_for_timeout(300)
       async def act(n,a,shot=None):
         await g.evaluate(REC);await a();await g.wait_for_timeout(700);F=await g.evaluate("()=>{self.ST=1;return F}")
         two=[f for f in F if '+' in f[1] or not f[1]];J=0;prev=None
