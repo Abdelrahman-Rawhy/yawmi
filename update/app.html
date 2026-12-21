@@ -1682,6 +1682,12 @@ body.tday .dv-st{margin-top:4px}body.tday .dv-st span:first-child{display:none}
 /* v221 desk labels */.dz-go em{display:none}html.desk .dz-plan .dz-go{width:auto!important;padding:0 16px!important;gap:6px;display:inline-flex;align-items:center}html.desk .dz-go em{display:inline;font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
 /* v223 FAB on desktop */@media (min-width:1000px){.fab{display:grid!important;right:40px!important;left:auto!important;bottom:40px!important;width:60px!important;height:60px!important}html[dir=rtl] .fab{left:40px!important;right:auto!important}.fabm-l{right:40px;bottom:120px}html[dir=rtl] .fabm-l{left:40px;right:auto}}
 /* v245 background update pill */.apk-pill{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;border:1px solid var(--bd2,var(--bd));background:color-mix(in srgb,var(--bg) 85%,var(--a1) 15%);color:var(--tx);font:inherit;font-size:13px;font-weight:800;overflow:hidden;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}.apk-pill i{position:absolute;left:0;bottom:0;height:3px;background:var(--a1);transition:width .3s}
+/* v276 IMPORT A PLAN */
+#impT{min-height:190px;font-size:15px;line-height:1.6}
+.imp-g{margin-top:14px}.imp-g>b{display:block;font-size:14px;color:var(--mu);margin-bottom:2px}
+.imp-r{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 2px;border:0;border-top:1px solid var(--bd);background:none;color:var(--tx);font:inherit;font-size:15px;text-align:start}
+.imp-r .hp-cb{flex:none}.imp-r.on .hp-cb{background:var(--a1);border-color:var(--a1)}.imp-r>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}.imp-r small{display:block;font-size:13px;color:var(--mu)}
+.imp-r:not(.on)>span:last-child{opacity:.6}.imp-l{max-height:52vh;overflow-y:auto}.imp-b{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
 /* v275 THREE FOCUS CARDS */
 #f3{display:grid;gap:10px;margin:10px 0 12px}#f3:empty{display:none}
 .f3.card{margin:0;padding:14px 16px;border-radius:24px;min-width:0}
@@ -3619,6 +3625,7 @@ function unitSel(cur){cur=cur||T('times');const L=HUNITS.map(u=>T(u)),known=L.in
  return `<select id="ngUnit" style="flex:1" data-title="${T('Unit')}" onchange="const o=document.getElementById('ngUnitO');o.style.display=this.value==='__other'?'block':'none';if(this.value==='__other')setTimeout(()=>o.focus(),50)">${L.map(u=>`<option value="${esc(u)}" ${u===cur?'selected':''}>${esc(u)}</option>`).join('')}<option value="__other" ${known?'':'selected'}>${T('Other…')}</option></select><input id="ngUnitO" value="${known?'':esc(cur)}" placeholder="${T('Your unit')}" style="display:${known?'none':'block'};flex-basis:100%">`}
 function drawNewGoal(){const G=gNew,b=document.getElementById('goalNewBody');
  if(!G.type){b.innerHTML=`<h3>${ic('target',20)}New goal</h3><div class="sub">What kind of goal is it?</div>${Object.entries(GTYPES).map(([k,[n,i,c,d]])=>`<button class="typecard" onclick="gNew.type='${k}';drawNewGoal()"><span class="ico c-${c}">${ic(i,20)}</span><div><b>${n}</b><p>${d}</p></div></button>`).join('')}
+  <button class="typecard" onclick="closeSheets();impOpen()"><span class="ico c-blue">${ic('list',20)}</span><div><b>${dzL('استورد خطة','Import a plan')}</b><p>${dzL('الصق مشروع كامل بخطواته ومهامه وعاداته','Paste a whole project with its steps, tasks and habits')}</p></div></button>
   <label>Or start from an example</label><div class="tpl">${GTPL.map((t,i)=>`<button onclick="useTpl(${i})">${t[1]}</button>`).join('')}</div>`;return}
  const t=GTYPES[G.type];let extra='';
  if(G.type==='project')extra=G.editing?'':`<label>Steps (one per line, you can add more later)</label><textarea id="ngSteps" rows="5" placeholder="Step 1&#10;Step 2&#10;Step 3">${esc(G.steps||'')}</textarea>`;
@@ -4933,6 +4940,90 @@ function rvLabel(){const v=S.routeView==='day'?'day':S.routeView==='list'?'list'
 function rvMenu(){const v=S.routeView==='day'?'day':S.routeView==='list'?'list':'path';openMenu(dzL('شكل المسار','Route view'),[{k:'day',label:dzL('حوالين الصلاة','Around the prayers'),sub:dzL('اليوم مقسوم بين الصلوات','Your day split between prayers'),icon:'sun',c:'amber',on:v==='day'},{k:'path',label:dzL('مسار','Path'),sub:dzL('خطوات على طريق زي اللعبة','Steps on a game-like path'),icon:'map',c:'violet',on:v==='path'},{k:'list',label:dzL('قائمة','List'),sub:dzL('كل الخطوات تحت بعض','Every step in one list'),icon:'list',c:'teal',on:v==='list'}],k=>setRouteView(k))}
 setInterval(()=>{if(document.hidden||!dvOn())return;const m=dvNowM();if(m===window._dvMn)return;window._dvMn=m;const V=document.getElementById('v-today');if(!V||!V.classList.contains('on')||document.querySelector('.sheet.on'))return;try{dvPaint();const r=document.getElementById('route');if(r)r.innerHTML=dvRouteHtml(sorted(),dayRec())}catch(e){}},20000);
 
+// ===== v276 IMPORT A PLAN (Rajol, Dec 21): paste text or pick a .txt/.md file → preview → project + steps, tasks, habits, subjects =====
+// Headings (English or Arabic): Project, Deadline, Area, Steps, Tasks, Habits, Subjects. Extra info goes after "|". Same names are never added twice.
+const IMP_H=[['project',/^(project|goal|المشروع|مشروع|الهدف)$/i],['deadline',/^(deadline|due|due date|الموعد|الميعاد|الموعد النهائي|آخر ميعاد|اخر ميعاد)$/i],['area',/^(area|المجال)$/i],['steps',/^(steps?|milestones?|phases?|الخطوات|خطوات|المراحل)$/i],['tasks',/^(tasks?|to-?dos?|المهام|مهام)$/i],['habits',/^(habits?|routines?|العادات|عادات)$/i],['subjects',/^(subjects?|exams?|المواد|مواد|الامتحانات|امتحانات)$/i]];
+const IMP_SAMPLE=()=>dzL('مشروع: مشروع التخرج\nالميعاد: 2027-02-10\nالخطوات:\n- تنضيف البيانات\n- تدريب الموديل\nالمهام:\n- أكلم المشرف | 2026-12-23 17:00 | مهم\nالعادات:\n- أقرا بحث | 10 صفحات/يوم','Project: Graduation project\nDeadline: 2027-02-10\nSteps:\n- Clean the data\n- Train the model\nTasks:\n- Email the supervisor | 2026-12-23 17:00 | high\nHabits:\n- Read papers | 10 pages/day');
+const IMP_PROMPT=()=>`Turn my plan into plain text in this exact format. Reply with the text only, inside one code block. Leave out any section that is empty. Dates are YYYY-MM-DD and times are 24-hour HH:MM. Never make up a date that I didn't give you.
+
+Project: <name>
+Deadline: <date>
+Steps:
+- <step, in order, no date>
+Tasks:
+- <task with a date> | <date> <time> | <high, medium or low>
+Habits:
+- <habit> | <number> <unit>/<day or week>
+Subjects:
+- <school subject> | <exam date> <time>
+
+You can repeat the Project block for more than one project. Keep my language. My plan:
+`;
+const impN=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase();
+function impDate(t){const p2=n=>String(n).padStart(2,'0'),mk=(y,m,d)=>{const x=new Date(y,m-1,d,12);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?y+'-'+p2(m)+'-'+p2(d):null};let due=null,time=null,m;
+ if(m=t.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)){due=mk(+m[1],+m[2],+m[3]);t=t.replace(m[0],' ')}
+ else if(m=t.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/)){due=mk(+m[3],+m[2],+m[1]);t=t.replace(m[0],' ')}
+ if(m=t.match(/(\d{1,2}):(\d{2})\s*(am|pm|ص|م)?/i)){let h=+m[1];const a=(m[3]||'').toLowerCase();if((a==='pm'||a==='م')&&h<12)h+=12;if((a==='am'||a==='ص')&&h===12)h=0;if(h<24&&+m[2]<60)time=p2(h)+':'+m[2];t=t.replace(m[0],' ')}
+ if(!due&&t.trim()){const P=tdParse0(t);if(P.due)due=P.due;if(!time&&P.time)time=P.time}
+ return{due,time}}
+function impPri(t){return /^(high|urgent|important|عالي|عاجل|مهم)$/i.test(t)?3:/^(medium|متوسط)$/i.test(t)?2:/^(low|منخفض|قليل)$/i.test(t)?1:null}
+function impParse(txt){const out={projects:[],tasks:[],habits:[],subjects:[]};let cur=null,sec=null;
+ const proj=t=>{t=t.trim().slice(0,120);if(!t)return;cur={title:t,deadline:'',area:'',steps:[],on:true};out.projects.push(cur);sec='steps'};let n=0;
+ for(let ln of String(txt||'').slice(0,100000).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).split(/\r?\n/)){
+  ln=ln.replace(/\*\*|__/g,'').trim();if(!ln||/^(```|---+$|===+$)/.test(ln))continue;
+  const bul=/^([-*•–]|\d{1,3}[.)])\s+/.test(ln),hd=/^#{1,6}\s+/.test(ln);let t=ln.replace(/^#{1,6}\s+/,'').replace(/^([-*•–]|\d{1,3}[.)])\s+/,'').trim();
+  if(!bul){const k=t.indexOf(':'),nm=(k<0?t:t.slice(0,k)).trim(),val=k<0?'':t.slice(k+1).trim(),H=(k>=0||hd)&&IMP_H.find(x=>x[1].test(nm));
+   if(H){const h=H[0];if(h==='project'){proj(val);if(!val)sec='title'}else if(h==='deadline'){if(cur)cur.deadline=impDate(val).due||''}else if(h==='area'){const a=val.toLowerCase();if(cur&&AREAS[a])cur.area=a}else sec=h;continue}
+   if(sec==='title'||hd||!cur&&!sec){proj(t);continue}}
+  if(++n>500)break;let done=false;t=t.replace(/^\[( |x|X|✓)\]\s*/,(a,b)=>{done=b!==' ';return''});
+  const pt=t.split('|').map(x=>x.trim()),name=pt.shift().slice(0,200),rest=pt.filter(Boolean);if(!name)continue;
+  if(sec==='habits'){let target=1,unit='times',period='day';for(const r of rest){const m=r.match(/^(\d+)?\s*([^\/\d]*?)\s*(?:\/|\bper\b|\ba\b|في)?\s*(day|week|daily|weekly|اليوم|يوم|يوميا|الأسبوع|الاسبوع|أسبوع|اسبوع|أسبوعيا)$/i);if(!m)continue;if(m[1])target=Math.max(1,Math.min(9999,+m[1]));const u=m[2].replace(/(^|\s)(times?|x|مرة|مرات)$/i,'').trim();if(u&&!/^(every|كل)$/i.test(u))unit=u.slice(0,30);period=/week|سبوع/i.test(m[4]||m[3])?'week':'day'}out.habits.push({t:name,target,unit,period,on:true});continue}
+  let due=null,time=null,pri=0;for(const r of rest){const q=impPri(r);if(q!==null){pri=q;continue}const d=impDate(r);due=due||d.due;time=time||d.time}
+  if(sec==='subjects')out.subjects.push({t:name.slice(0,60),ex:due,et:due?time:null,on:true});
+  else if(sec==='tasks'||due||!cur)out.tasks.push({t:name,due:due||(time?today():null),time,pri,done,proj:cur?cur.title:'',on:true});
+  else cur.steps.push({t:name,done,on:true})}
+ // already in the app (or twice in the text) → shown, switched off
+ const seen=new Set(),dup=(k,x,has)=>{x.dup=has||seen.has(k);seen.add(k);if(x.dup)x.on=false},G=S.goals.filter(g=>!g.archived);
+ out.projects.forEach(p=>{const g=G.find(g=>g.type==='project'&&impN(g.title)===impN(p.title));p.has=!!g;p.steps.forEach(x=>dup('s|'+impN(p.title)+'|'+impN(x.t),x,!!g&&(g.steps||[]).some(z=>impN(z.name)===impN(x.t))))});
+ out.tasks.forEach(x=>dup('t|'+impN(x.t)+'|'+(x.due||''),x,TD().items.some(z=>impN(z.t)===impN(x.t)&&(z.due||'')===(x.due||''))));
+ out.habits.forEach(x=>dup('h|'+impN(x.t),x,G.some(g=>g.type==='habit'&&impN(g.title)===impN(x.t))));
+ out.subjects.forEach(x=>dup('e|'+impN(x.t),x,LF().le.subs.some(z=>impN(z.t)===impN(x.t))));
+ return out}
+function impAll(P){return P.projects.flatMap(p=>p.steps).concat(P.tasks,P.habits,P.subjects)}
+function impCount(P){return impAll(P).filter(x=>x.on).length+P.projects.filter(p=>!p.has).length}
+let impD=null,impTxt='';
+function impOpen(){const P=document.getElementById('askPanel');P.innerHTML=`<h3>${ic('list',20)}${dzL('استورد خطة','Import a plan')}</h3><div class="sub" style="margin:0 0 10px">${dzL('الصق خطتك هنا: مشروع بخطواته، مهام، عادات، ومواد. هتشوفها قبل ما تتضاف.','Paste your plan here: a project with steps, tasks, habits and subjects. You’ll check it before anything is added.')}</div>
+ <textarea id="impT" dir="auto" placeholder="${esc(IMP_SAMPLE())}">${esc(impTxt)}</textarea><input type="file" id="impF" accept=".txt,.md,text/plain,text/markdown" hidden onchange="impFile(this.files[0]);this.value=''">
+ <div class="imp-b"><button class="link" onclick="document.getElementById('impF').click()">${ic('clipboard',15)}${dzL('اختار ملف نص','Choose a text file')}</button><button class="link" onclick="copyTxt(IMP_PROMPT())">${ic('sparkles',15)}${dzL('انسخ طلب جاهز لـ Claude','Copy a prompt for Claude')}</button></div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="impTxt='';closeAsk()">${dzL('إلغاء','Cancel')}</button><button class="btn" onclick="impPreview()">${dzL('شوف الخطة','Preview')}</button></div>`;closeSheets();document.getElementById('askSheet').classList.add('on')}
+async function impFile(f){if(!f)return;if(f.size>200000){toast(dzL('الملف كبير. استخدم ملف نص صغير','That file is too big. Use a small text file'),'alert');return}const t=await f.text(),e=document.getElementById('impT');if(e)e.value=t}
+function impPreview(){const e=document.getElementById('impT');impTxt=e?e.value:impTxt;if(!impTxt.trim()){toast(dzL('الصق الخطة الأول','Paste a plan first'),'pen');return}impD=impParse(impTxt);if(!impD.projects.length&&!impAll(impD).length){toast(dzL('مالقيتش حاجة أضيفها. جرّب الشكل اللي في المثال','Nothing to add. Try the format in the example'),'alert');return}impDraw()}
+function impTog(i){const x=impAll(impD)[i];if(!x)return;if(x.dup){toast(dzL('موجودة عندك بالفعل','You already have this one'),'check');return}x.on=!x.on;const l=document.querySelector('.imp-l'),y=l?l.scrollTop:0;impDraw();const k=document.querySelector('.imp-l');if(k)k.scrollTop=y;buzz()}
+function impDraw(){const D=impD,all=impAll(D),n=impCount(D),dt=k=>new Date(k+'T12:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short',year:'numeric'}),J=dzL('، ',', ');
+ const row=(x,sub)=>`<button class="imp-r ${x.on?'on':''}" aria-pressed="${!!x.on}" onclick="impTog(${all.indexOf(x)})"><span class="hp-cb">${x.on?ic('check',14,'',3):''}</span><span dir="auto">${esc(x.t)}${x.dup||sub?`<small>${x.dup?dzL('موجودة عندك','Already added'):esc(sub)}</small>`:''}</span></button>`,grp=(t,h)=>h?`<div class="imp-g"><b>${t}</b>${h}</div>`:'';
+ const when=(d,t)=>[d?dt(d):'',t?fmt(t):''].filter(Boolean).join(J),un=x=>T(x.unit),PR=['',dzL('أولوية قليلة','Low priority'),dzL('أولوية متوسطة','Medium priority'),dzL('أولوية عالية','High priority')];
+ document.getElementById('askPanel').innerHTML=`<h3>${dzL('هنضيف ده','Ready to add')}</h3><div class="sub" style="margin:0">${dzL('شيل العلامة من أي حاجة مش عايزها.','Uncheck anything you don’t want.')}</div><div class="imp-l">
+ ${D.projects.map(p=>`<div class="imp-g"><b>${p.has?dzL('هنكمّل على مشروع','Adding to project'):dzL('مشروع جديد','New project')}: <bdi>${esc(p.title)}</bdi>${p.deadline?J+dzL('لحد ','due ')+dt(p.deadline):''}</b>${p.steps.map(x=>row(x,x.done?dzL('خلصت','Done'):'')).join('')}</div>`).join('')}
+ ${grp(dzL('المهام','Tasks'),D.tasks.map(x=>row(x,[when(x.due,x.time)||dzL('من غير ميعاد','No date'),PR[x.pri]].filter(Boolean).join(J))).join(''))}
+ ${grp(dzL('العادات','Habits'),D.habits.map(x=>row(x,x.target+' '+un(x)+' '+(x.period==='week'?dzL('في الأسبوع','per week'):dzL('في اليوم','per day')))).join(''))}
+ ${grp(dzL('المواد','Subjects'),D.subjects.map(x=>row(x,x.ex?dzL('الامتحان: ','Exam: ')+when(x.ex,x.et):dzL('من غير ميعاد امتحان','No exam date'))).join(''))}</div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="impOpen()">${dzL('رجوع','Back')}</button><button class="btn" onclick="impSave()" ${n?'':'disabled'}>${ic('plus',16)}${dzL('ضيف ('+n+')','Add ('+n+')')}</button></div>`}
+// No points for importing. Everything added is remembered so one tap on Undo takes it all back.
+function impSave(){const D=impD;if(!D||!impCount(D))return;const U={g:[],st:[],td:[],l:[],su:[],dl:[]},now=Date.now();
+ D.projects.forEach(p=>{const add=p.steps.filter(x=>x.on);let g=S.goals.find(z=>!z.archived&&z.type==='project'&&impN(z.title)===impN(p.title));
+  if(!g){const a=p.area||taskArea({name:p.title,icon:''});g={id:uid(),type:'project',title:p.title,area:a,icon:AREAS[a][1],deadline:p.deadline||'',created:now,parent:null,steps:[]};S.goals.push(g);U.g.push(g.id)}
+  else{if(p.deadline&&!g.deadline){g.deadline=p.deadline;U.dl.push(g.id)}g.steps=g.steps||[];if(add.some(x=>!x.done)&&g.done){g.done=false}}
+  add.forEach(x=>{const st={id:uid(),name:x.t,done:!!x.done};g.steps.push(st);U.st.push([g.id,st.id])})});
+ D.tasks.filter(x=>x.on).forEach(x=>{let list=null;if(x.proj){let l=TD().lists.find(z=>impN(z.name)===impN(x.proj.slice(0,40)));if(!l){l={id:uid(),name:x.proj.slice(0,40),c:TD_COLORS[TD().lists.length%TD_COLORS.length]};TD().lists.push(l);U.l.push(l.id)}list=l.id}
+  const it={id:uid(),t:x.t,list,pri:x.pri||0,due:x.due||null,time:x.time||null,rem:x.time?0:null,rep:null,tags:[],notes:'',subs:[],status:x.done?'done':'todo',created:now};if(x.done)it.doneAt=now;TD().items.push(it);U.td.push(it.id)});
+ D.habits.filter(x=>x.on).forEach(x=>{const a=taskArea({name:x.t,icon:''}),g={id:uid(),type:'habit',title:x.t,area:a,icon:AREAS[a][1],deadline:'',created:now,parent:null,target:x.target,unit:x.unit,period:x.period,log:{}};S.goals.push(g);U.g.push(g.id)});
+ D.subjects.filter(x=>x.on).forEach(x=>{const z={id:uid(),t:x.t};if(x.ex)z.ex=x.ex;if(x.et)z.et=x.et;LF().le.subs.push(z);U.su.push(z.id)});
+ const n=impCount(D),goalsPage=D.projects.length||D.habits.some(x=>x.on);impD=null;impTxt='';save();closeAsk();try{scheduleNative()}catch(e){}
+ if(goalsPage){gFilter='all';go('goals')}else if(D.tasks.some(x=>x.on))go('tasks');else go('today');
+ toastUndo(dzL('اتضاف '+n,n+' added'),'check',()=>impUndo(U))}
+function impUndo(U){U.st.forEach(([g,i])=>{const G=S.goals.find(x=>x.id===g);if(G)G.steps=G.steps.filter(x=>x.id!==i)});U.dl.forEach(i=>{const G=S.goals.find(x=>x.id===i);if(G)G.deadline=''});S.goals=S.goals.filter(x=>!U.g.includes(x.id));TD().items=TD().items.filter(x=>!U.td.includes(x.id));TD().lists=TD().lists.filter(x=>!U.l.includes(x.id));LF().le.subs=LF().le.subs.filter(x=>!U.su.includes(x.id));
+ save();try{scheduleNative()}catch(e){}const v=((document.querySelector('.view.on')||{}).id||'v-today').slice(2);go(v);toast(dzL('رجّعنا كل حاجة زي ما كانت','Import undone'),'rotate')}
+
 // ===== v275 THREE FOCUS CARDS (Rajol, Dec 21: «عايز الـ app يركز على عبادتك، دراستك، رياضتك») =====
 // Subjects live in S.life.le.subs [{id,t,ex:'YYYY-MM-DD',et:'HH:MM'}]; minutes per subject in history[day].sfocus[id]; the timer uses cat 'sub:<id>'.
 function subOf(c){c=String(c||'');return c.startsWith('sub:')?c.slice(4):''}
@@ -4993,6 +5084,7 @@ function fabmItems(){return[
  ['mic','pink',dzL('ملاحظة صوتية','Voice note'),()=>startRec()],
  ['plus','violet',dzL('خطوة في يومي','Step in my day'),()=>{go('today');openQuick()}],
  ['check','teal',dzL('مهمة','Task'),()=>{go('tasks');tdNewOn(today())}],
+ ['list','blue',dzL('استورد خطة','Import a plan'),()=>impOpen()],
  ['target','amber',dzL('عادة','Habit'),()=>{go('goals');openNewGoal('habit')}],
  ['moon','green',dzL('أذكار','Adhkar'),()=>{go('faith');fTab='adhkar';renderFaith()}]]}
 function fabmOpen(){let l=document.getElementById('fabmL');if(!l){const bg=document.createElement('button');bg.className='fabm-bg';bg.id='fabmBg';bg.setAttribute('aria-label',dzL('اقفل','Close'));bg.onclick=fabmClose;l=document.createElement('div');l.className='fabm-l';l.id='fabmL';document.body.append(bg,l)}
@@ -6400,7 +6492,7 @@ async function autoHomeBackup(){const H=S.home;if(!IS_NATIVE||!H||!H.key||H.auto
  if(onWifi)homeBackupNow(true);else if(H.mobile)homeBackupNow(true,H.vids!==false&&!!H.mobileVids)}
 
 // ================= AUTO-UPDATE =================
-const APP_VERSION=275;
+const APP_VERSION=276;
 const UPD='https://raw.githubusercontent.com/Abdelrahman-Rawhy/yawmi/main/update/';
 // fresh update files: GitHub API (no CDN cache) first, raw.githubusercontent as fallback
 async function updFetch(f){try{const r=await fetch('https://api.github.com/repos/Abdelrahman-Rawhy/yawmi/contents/update/'+f+'?ref=main&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});if(r.ok)return r}catch(e){}
