@@ -1,6 +1,6 @@
 import subprocess as S,json,urllib.request as U,re
 sh=lambda c:S.run(c,shell=True,capture_output=True,text=True).stdout
-socks=re.findall(r'@(webview_devtools_remote_\\d+)',sh('adb shell cat /proc/net/unix'));print('sockets',socks)
+socks=re.findall(r'@(webview_devtools_remote_\d+)',sh('adb shell cat /proc/net/unix'));print('sockets',socks)
 if socks:
   sh('adb forward tcp:9222 localabstract:'+socks[-1]);T=json.load(U.urlopen('http://localhost:9222/json'));print([(t['url'],t['type']) for t in T])
   import websocket
