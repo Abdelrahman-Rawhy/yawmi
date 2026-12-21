@@ -25,10 +25,11 @@ public class LiveTimer extends Plugin {
 
     @PluginMethod
     public void show(PluginCall call) {
-        Double end = call.getDouble("end"), until = call.getDouble("until");
+        // optLong reads any kind of number; getDouble returns null for a time in milliseconds
+        long end = call.getData().optLong("end", 0), until = call.getData().optLong("until", 0);
         long now = System.currentTimeMillis();
-        if (end == null || end.longValue() <= now) { nm().cancel(ID); call.resolve(); return; }
-        long stop = until == null ? end.longValue() : until.longValue();
+        if (end <= now) { nm().cancel(ID); call.resolve(); return; }
+        long stop = until > now ? until : end;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel c = new NotificationChannel(CH, "Running session", NotificationManager.IMPORTANCE_LOW);
             c.setShowBadge(false);
@@ -41,7 +42,7 @@ public class LiveTimer extends Plugin {
             .setSmallIcon(R.drawable.ic_stat_one)
             .setContentTitle(call.getString("title", "One Thing"))
             .setContentText(call.getString("text", ""))
-            .setWhen(end.longValue()).setShowWhen(true)
+            .setWhen(end).setShowWhen(true)
             .setUsesChronometer(true).setChronometerCountDown(true)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)

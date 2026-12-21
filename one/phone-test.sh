@@ -21,6 +21,8 @@ for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 ||
 Y=$(grep -oE 'text="Start"[^>]*bounds="[^"]*"' u.xml | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true); [ -n "$Y" ] && break; sleep 3; done
 grep -oE 'text="[^"]+"' u.xml | head -20 || true
 echo "Start button: $Y"; set -- $Y; if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); fi; sleep 4
+adb exec-out screencap -p > s2.png
+adb logcat -d | grep -iE 'Capacitor/Console|LiveTimer|timer ' | tail -8 || true
 adb shell input keyevent 3; sleep 1; adb shell am kill $P; sleep 3
 adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > s3.png
 L=$(adb shell dumpsys notification --noredact | grep -c 'channel=live\|mId=.live' || true); echo "live timer lines: $L"
