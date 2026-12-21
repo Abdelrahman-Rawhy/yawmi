@@ -12,4 +12,11 @@ css+=':root{--t:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--b:var(
 s,n=re.subn(r'<link href="https://fonts[^>]*>\n','',s);assert n==1
 assert s.count('</style></head>')==1
 s=s.replace('</style></head>',css+'</style></head>').replace('initial-scale=1"','initial-scale=1,viewport-fit=cover"')
-open('www/index.html','w',encoding='utf8').write(s);print('www ready, version',v)
+open('www/app.html','w',encoding='utf8').write(s)
+# the start page: use a downloaded page if it is newer than this APK's. If it failed to start twice, go back to the built-in one.
+open('www/index.html','w',encoding='utf8').write('''<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{background:#0b0b0d;margin:0}</style></head><body><script>
+(function(){var L=localStorage;try{var v=+L.getItem('appV')||0,h=L.getItem('appHtml'),n=+L.getItem('appTry')||0;
+if(h&&v>%s&&n<2){L.setItem('appTry',n+1);document.open();document.write(h);document.close();return}
+if(h&&v<=%s){L.removeItem('appHtml');L.removeItem('appV')}if(n>=2){L.removeItem('appHtml');L.removeItem('appTry')}}catch(e){}location.replace('app.html')})()
+</script></body></html>
+'''%(v,v));print('www ready, version',v)

@@ -20,10 +20,8 @@ sub(g,'    buildTypes {\n        release {',"""    signingConfigs {
         release {
             signingConfig signingConfigs.release""")
 for f in('mydayroute.keystore','keystore.properties'):shutil.copy('../android/app/'+f,A+f)
-sub(M+'AndroidManifest.xml','    <uses-permission android:name="android.permission.INTERNET" />','    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n'+''.join('    <uses-permission android:name="android.permission.%s" />\n'%x for x in('ACCESS_NETWORK_STATE','ACCESS_COARSE_LOCATION','REQUEST_INSTALL_PACKAGES','UPDATE_PACKAGES_WITHOUT_USER_ACTION'))+'    <uses-feature android:name="android.hardware.location" android:required="false" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />')
-sub(M+'AndroidManifest.xml','    </application>','''        <service android:name=".UpdateJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
-        <receiver android:name=".InstallResultReceiver" android:exported="false" />
-        <!-- set the reminders again after an update, not only after a restart -->
+sub(M+'AndroidManifest.xml','    <uses-permission android:name="android.permission.INTERNET" />','    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n'+''.join('    <uses-permission android:name="android.permission.%s" />\n'%x for x in('ACCESS_COARSE_LOCATION',))+'    <uses-feature android:name="android.hardware.location" android:required="false" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />')
+sub(M+'AndroidManifest.xml','    </application>','''        <!-- set the reminders again after an update, not only after a restart -->
         <receiver android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver" android:directBootAware="true" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
