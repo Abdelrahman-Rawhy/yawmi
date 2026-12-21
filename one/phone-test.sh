@@ -39,10 +39,21 @@ I=[Image.open(f).convert('RGB').resize((324,720)) for f in('s1.png','s2.png','s3
 d=base64.b64encode(b.getvalue()).decode()
 for i in range(0,len(d),1000):print('IMG '+d[i:i+1000])
 PY
-# the place: open the app again, go to History and read the row (for information, a virtual phone may have no location)
-adb shell cmd statusbar collapse; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 6
-for i in 1 2 3; do adb emu geo fix 29.9187 31.2001 >/dev/null || true; sleep 2; done
-adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | grep -oE 'text="[^"]*(AM|PM)"' || true
-adb logcat -d | grep -iE 'Capacitor/Console' | tail -5 || true
+# the place: pretend the phone is in Alexandria, pause the session, open History and tap the place row
+adb shell cmd statusbar collapse; adb shell cmd location set-location-enabled true || true
+adb shell appops set com.android.shell android:mock_location allow || true
+for p in network fused gps; do adb shell cmd location providers add-test-provider $p || true; adb shell cmd location providers set-test-provider-enabled $p true || true; done
+spot(){ for p in network fused gps; do adb shell cmd location providers set-test-provider-location $p --location 31.2001,29.9187 --accuracy 50 >/dev/null 2>&1 || true; done; }
+ui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
+press(){ ui; set -- $(grep -oE "text=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 5; press Pause; press 'History and'; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 2
+press 'Prayer times for'; for i in 1 2 3 4 5 6 7 8; do spot; sleep 2; done
+ui; echo "PLACE: $(grep -oE 'text="(Prayer times for|Finding|Location is|Could not|Tap to update)[^"]*"' u.xml | tr '\n' ' ')"
+adb shell dumpsys location | grep -i onething | head -5 || true
+adb exec-out screencap -p > s1.png; python3 - <<'PY' || true
+from PIL import Image;import base64,io
+b=io.BytesIO();Image.open('s1.png').convert('RGB').resize((324,720)).save(b,'JPEG',quality=60);d=base64.b64encode(b.getvalue()).decode()
+for i in range(0,len(d),1000):print('IM2 '+d[i:i+1000])
+PY
 [ "$N" -gt 5 ] || { echo 'No reminders were scheduled'; exit 1; }
 [ "$L" -gt 0 ] || { echo 'No countdown in the notification bar'; exit 1; }
