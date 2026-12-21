@@ -27,6 +27,10 @@ adb shell pidof $P || { adb logcat -d | grep -A30 'FATAL EXCEPTION' ; exit 1; }
 adb logcat -d | grep -iE 'Capacitor/Console|FATAL|reminders' | tail -20 || true
 N=$(adb shell dumpsys alarm | grep -c "$P" || true); echo "alarm lines: $N"
 adb shell dumpsys alarm | grep -B1 -A4 "$P" | head -20 || true
+# in the 45 minutes after a prayer starts, the app asks to pray first and holds sessions
+ui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
+press(){ ui; set -- $(grep -oE "(text|content-desc)=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
+ui; sleep 3; ui; if grep -q 'text="I prayed"' u.xml; then press 'I prayed'; fi
 for i in 1 2 3; do adb shell input tap 540 1110; sleep 3; adb shell input text 'Stroke%sassignment'; sleep 1; adb shell input keyevent 66; sleep 5
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | grep -q 'text="Start"' && break; done
 adb exec-out screencap -p > s2.png
@@ -35,8 +39,6 @@ adb shell cmd location set-location-enabled true || true
 adb shell appops set com.android.shell android:mock_location allow || true
 for p in network fused gps; do adb shell cmd location providers add-test-provider $p || true; adb shell cmd location providers set-test-provider-enabled $p true || true; done
 spot(){ for p in network fused gps; do adb shell cmd location providers set-test-provider-location $p --location 31.2001,29.9187 --accuracy 50 >/dev/null 2>&1 || true; done; }
-ui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
-press(){ ui; set -- $(grep -oE "(text|content-desc)=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
 press 'Settings'; press 'Prayer times for'; for i in 1 2 3 4 5 6 7 8; do spot; sleep 2; done
 ui; echo "PLACE: $(grep -oE 'text="(Prayer times for|Finding|Location is|Could not|Tap to update)[^"]*"' u.xml | tr '\n' ' ')"
 adb shell dumpsys location | grep -i onething | head -5 || true
