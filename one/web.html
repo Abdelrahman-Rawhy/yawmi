@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>One Thing</title>
+<meta name="claude:search" content="A single-task focus app for one day. You pick one thing, run focus sessions on it, park distracting thoughts for later, and pause for prayer. The interface switches between English and Arabic. A history page shows past days, focus time, streaks and achievements. One large white disc on black holds the task and the timer. Also known as a one-task planner or a pomodoro focus timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* One disc is the whole app: the thing you chose, and nothing beside it. Black room, white disc, coral only for prayer. */
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#f5f3ee;--mu:#a7a5a0;--disc:#f5f3ee;--on:#121214;--on2:#5b5954;--line:#34333a;--hot:#ff6a4d}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#121214;--mu:#5f5d58;--disc:#121214;--on:#f5f3ee;--on2:#b5b2ab;--line:#d5d3ce;--hot:#c8381c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,Tajawal,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{min-height:100%;max-width:560px;margin:auto;padding:20px 20px 28px;display:flex;flex-direction:column;align-items:center;gap:18px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;color:var(--mu);font-size:15px}
+#date{flex:1}#lang{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:99px;background:none;font-size:15px;color:var(--ink)}
+[lang=ar] .disc h1{line-height:1.35}
+#pray{width:100%;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;border-radius:22px;background:var(--hot);color:#160501}
+:root[data-theme=light] #pray{color:#fff}
+#pray p{margin:0;flex:1;font-weight:500;line-height:1.35}
+#pray button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#160501;color:#fff;font-weight:500}
+.stage{flex:1;width:100%;display:grid;place-items:center;align-content:center;gap:24px}
+.disc{position:relative;width:min(100%,400px,58vh);min-width:290px;aspect-ratio:1;border-radius:50%;background:var(--disc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:13%;text-align:center}
+.disc svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.disc h1{margin:0;font-size:clamp(22px,7vw,34px);line-height:1.12;font-weight:600;overflow-wrap:anywhere;max-height:4.6em;overflow:hidden}
+.disc h1.long{font-size:clamp(18px,5vw,23px)}
+#clock{font-size:clamp(44px,15vw,66px);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.disc small{font-size:15px;color:var(--on2)}
+#thing{width:100%;padding:8px 2px;border:0;border-bottom:2px solid var(--on2);border-radius:0;background:none;text-align:center;font-size:19px;font-weight:500}
+#thing::placeholder{color:var(--on2);opacity:1}
+.go{min-height:56px;padding:0 34px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:600}
+.alt{min-height:56px;padding:0 24px;border:1.5px solid var(--line);border-radius:99px;background:none;font-weight:500}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.txt{min-height:44px;padding:0 12px;border:0;background:none;color:var(--mu);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.len{display:flex;gap:6px}.len button{min-height:44px;padding:0 14px;white-space:nowrap;font-size:16px;border:0;border-radius:99px;background:none;color:var(--mu)}.len button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.note{margin:0;color:var(--mu);text-align:center;max-width:34ch}
+#park{width:100%;display:flex;gap:10px}#park input{flex:1;min-height:52px;padding:0 20px;border:1.5px solid var(--line);border-radius:99px;background:none;font-size:16px}#park input::placeholder{color:var(--mu);opacity:1}#park button{min-height:52px;padding:0 20px;border:1.5px solid var(--line);border-radius:99px;background:none}
+ul{width:100%;margin:0;padding:0;list-style:none}li{padding:12px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#past{width:100%}#past h1{margin:6px 0 22px;font-size:34px;line-height:1.15;font-weight:600;outline:0}#past h2{margin:34px 0 8px;font-size:20px;line-height:1.3;font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mu)}.week i{display:block;aspect-ratio:1;margin-bottom:6px;border-radius:50%;border:1.5px solid var(--line)}.week .some i{border-color:var(--ink)}.week .ok i{background:var(--disc);border-color:var(--disc)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 0}.nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.nums dd{margin:0;font-size:30px;line-height:1.15;font-weight:600}.nums dt{font-size:14px;line-height:1.35;color:var(--mu)}
+.it{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.it>span:nth-child(2){flex:1;overflow-wrap:anywhere}.it small{display:block;font-size:14px;color:var(--mu)}
+.it input{appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:99px;background:radial-gradient(circle at 16px 50%,var(--bg) 11px,transparent 12px) var(--mu);cursor:pointer}.it input:checked{background:radial-gradient(circle at 36px 50%,var(--bg) 11px,transparent 12px) var(--ink)}.it>span:first-child:not(.dot){flex:1}
+.dot{flex:none;width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--disc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;color:var(--on)}.dot svg{width:20px;height:20px}
+dialog{width:min(420px,calc(100% - 40px));padding:28px 24px;border:0;border-radius:32px;background:var(--disc);color:var(--on);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.72)}dialog h2{margin:0 0 8px;font-size:26px;line-height:1.15;font-weight:600}dialog p{margin:0 0 20px;color:var(--on2)}
+dialog .go{width:100%;background:var(--on);color:var(--disc)}dialog .txt{margin-top:8px;color:var(--on2)}dialog .txt:disabled{text-decoration:none}
+</style>
+<main>
+<header><span id="date"></span><span id="next"></span><button id="lang"></button></header>
+<div id="pray" role="status" hidden><p id="prayT"></p><button id="prayed" data-t="prayed"></button></div>
+<section class="stage" id="pick" hidden>
+ <form class="disc" id="form"><h1 id="ask" data-t="ask"></h1><input id="thing" maxlength="90" autocomplete="off" dir="auto" aria-labelledby="ask" data-p="just"></form>
+ <div class="row"><button class="go" form="form" data-t="isit"></button></div>
+ <p class="note" id="pickN" data-t="hint"></p>
+ <button class="txt" id="keep" hidden></button>
+</section>
+<section class="stage" id="work" hidden>
+ <div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="none" stroke="var(--on2)" stroke-opacity=".28" stroke-width="1.6"/><circle id="arc" cx="50" cy="50" r="46.5" fill="none" stroke="var(--on)" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg>
+  <h1 id="name" dir="auto"></h1><div id="clock" role="timer" dir="ltr"></div><small id="spent"></small></div>
+ <div class="len" id="len" role="group" data-a="len"></div>
+ <div class="row"><button class="go" id="run"></button><button class="alt" id="done" data-t="done"></button></div>
+ <form id="park"><input id="idea" maxlength="200" autocomplete="off" dir="auto" data-a="parkP" data-p="parkP"><button data-t="park"></button></form>
+ <p class="note" id="parkN" role="status"></p>
+ <button class="txt" id="change" data-t="change"></button>
+</section>
+<section class="stage" id="fin" hidden>
+ <div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 51l11 11 22-25" fill="none" stroke="var(--on)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 50 50) translate(0 -22)"/></svg><div style="height:30%"></div><h1 id="finT" dir="auto"></h1><small id="finS"></small></div>
+ <p class="note" data-t="finN"></p>
+ <div id="ideasW" style="width:100%"><p style="margin:0 0 6px;font-weight:600" data-t="parked"></p><ul id="ideas"></ul></div>
+ <button class="txt" id="undo" data-t="undo"></button>
+</section>
+<section id="past" hidden>
+ <h1 data-t="hist" id="pastT" tabindex="-1"></h1>
+ <div class="week" id="week"></div>
+ <dl class="nums" id="nums"></dl>
+ <h2 data-t="ach"></h2><div id="ach"></div>
+ <h2 data-t="days"></h2><div id="days"></div>
+ <div id="rem" hidden><h2 data-t="rem"></h2><label class="it"><span data-t="rP"></span><input type="checkbox" id="remP"></label><label class="it"><span data-t="rD"></span><input type="checkbox" id="remD"></label><p class="note" id="remN" hidden style="margin:10px auto"></p></div>
+ <a class="note" id="upd" hidden style="display:block;margin:22px auto 0;color:var(--ink)"></a>
+ <p class="note" id="where" style="margin:22px auto 0"></p>
+</section>
+<button class="txt" id="hist"></button>
+</main>
+<dialog id="dlg"><h2 data-t="stayQ"></h2><p data-t="stayP"></p><button class="go" id="stay" data-t="stay"></button><button class="txt" id="sw" disabled></button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='oneThing.v1',p2=n=>String(n).padStart(2,'0'),dk=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+if(typeof s!=='object')s={};s.len=s.len||25;s.ideas=s.ideas||[];s.pr=s.pr||{};s.rem=s.rem||{p:true,d:true};s.log=s.log&&typeof s.log==='object'?s.log:{};
+// ---- words: English and Egyptian Arabic
+const arN=(n,one,two,few,many)=>n===1?one:n===2?two:n%100>=3&&n%100<=10?n+' '+few:n+' '+many;
+const W={en:{prayed:'I prayed',ask:'What’s your one thing today?',just:'Just one',isit:'This is it',hint:'If you could finish only one thing today, what would it be?',first:'Write one thing first.',len:'Session length',done:'It’s done',park:'Park',parkP:'Park another thought',change:'Change my one thing',finN:'Alhamdulillah. That was the one that mattered. Tomorrow you pick the next one.',parked:'Thoughts you parked',undo:'Not finished yet? Go back',stayQ:'Stay with it?',stayP:'Is the new thing really more important, or is this one just hard right now?',stay:'Stay with it',sw:'Change it',go:'Start',pause:'Pause',cont:'Continue',keep:'Continue: ',today:' today',focus:' of focus',doneS:'Done',sess:'Session done. Take 5 minutes, then start again.',accept:'May Allah accept it. Ready when you are.',held:p=>'Paused for '+p+'.',pray:p=>'It’s time for '+p+'. Pray first, your one thing can wait.',n:n=>n+(n===1?' thought':' thoughts')+' parked. You’ll see '+(n===1?'it':'them')+' when you’re done.',min:m=>m+' min',h:h=>h+' h ',P:{},hist:'Your history',open:'History and achievements',back:'Back',ach:'Achievements',days:'Your days',row:n=>n===1?'day in a row':'days in a row',fin:n=>n===1?'thing finished':'things finished',tot:'focus time',none:'Nothing here yet. Finish your first thing and it will show up here.',half:'Not finished',got:'Earned',of:(a,b)=>a+' of '+b,cloud:'Saved privately in your Claude account.',local:'Saved only on this device for now.',rem:'Reminders',rP:'Prayer times',rD:'Ask me for my one thing at 8 AM',off:'Notifications are off for One Thing. Turn them on in your phone’s settings.',upd:'A new version is ready. Tap to download it.',nS:'Session done',nSb:'Take 5 minutes, then start again.',nP:p=>'It’s time for '+p,nPb:'Pray first, your one thing can wait.',nD:'What’s your one thing today?',nDb:'Pick just one and start with it.',A:['Finish your first thing','Finish 3 days in a row','Finish 7 days in a row','Finish 10 days','Finish 30 days','Focus for 10 hours','Focus for 50 hours']},
+ar:{prayed:'صلّيت',ask:'إيه أهم حاجة هتخلصها النهارده؟',just:'حاجة واحدة بس',isit:'هي دي',hint:'لو هتخلص حاجة واحدة بس النهارده، تختار إيه؟',first:'اكتب حاجة واحدة الأول.',len:'مدة الجلسة',done:'خلصتها',park:'اركنها',parkP:'فكرة تانية؟ اركنها هنا',change:'غيّر الحاجة',finN:'الحمد لله. خلصت أهم حاجة النهارده. بكرة إن شاء الله تختار اللي بعدها.',parked:'الأفكار اللي ركنتها',undo:'لسه ما خلصتش؟ ارجع',stayQ:'تكمّل فيها؟',stayP:'الحاجة الجديدة أهم بجد، ولا دي بس صعبة دلوقتي؟',stay:'هكمّل فيها',sw:'غيّرها',go:'ابدأ',pause:'وقّف شوية',cont:'كمّل',keep:'كمّل: ',today:' النهارده',focus:' تركيز',doneS:'خلصت',sess:'الجلسة خلصت. ارتاح 5 دقايق وابدأ تاني.',accept:'تقبّل الله. كمّل لما تكون جاهز.',held:p=>'وقفنا عشان صلاة '+p+'.',pray:p=>'دخل وقت '+p+'. صلّي الأول وبعدين كمّل.',n:n=>'ركنت '+arN(n,'فكرة واحدة','فكرتين','أفكار','فكرة')+'. هتشوف'+(n===1?'ها':'هم')+' لما تخلص.',min:m=>m+' د',h:h=>h+' س ',hist:'سجلّك',open:'السجل والإنجازات',back:'رجوع',ach:'إنجازاتك',days:'أيامك',row:n=>n>=3&&n<=10?'أيام ورا بعض':'يوم ورا بعض',fin:n=>n>=3&&n<=10?'حاجات خلصتها':'حاجة خلصتها',tot:'وقت التركيز',none:'لسه مفيش حاجة هنا. خلّص أول حاجة وهتظهر هنا.',half:'ما خلصتش',got:'حققته',of:(a,b)=>a+' من '+b,cloud:'محفوظ في حسابك على Claude، وليك إنت بس.',local:'محفوظ على الجهاز ده بس دلوقتي.',rem:'التنبيهات',rP:'مواعيد الصلاة',rD:'اسألني عن أهم حاجة الساعة 8 الصبح',off:'الإشعارات مقفولة. افتحها من إعدادات الموبايل.',upd:'في نسخة جديدة. دوس عشان تنزّلها.',nS:'الجلسة خلصت',nSb:'ارتاح 5 دقايق وابدأ تاني.',nP:p=>'دخل وقت '+p,nPb:'صلّي الأول وبعدين كمّل.',nD:'إيه أهم حاجة هتخلصها النهارده؟',nDb:'اختار حاجة واحدة وابدأ بيها.',A:['خلّص أول حاجة','خلّص 3 أيام ورا بعض','خلّص 7 أيام ورا بعض','خلّص 10 أيام','خلّص 30 يوم','ركّز 10 ساعات','ركّز 50 ساعة'],P:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء','Jumu’ah':'الجمعة'}}};
+if(!W[s.lang])s.lang=/^ar/i.test(navigator.language||'')?'ar':'en';
+const w=k=>W[s.lang][k],pn=p=>w('P')[p]||p,LC=()=>s.lang==='ar'?'ar-EG-u-nu-latn':'en-US';
+// a message is kept as [word, prayer] so it follows the language when it changes
+const say=m=>Array.isArray(m)?(typeof w(m[0])==='function'?w(m[0])(pn(m[1])):w(m[0])||''):'';
+function words(){const h=document.documentElement;h.lang=s.lang;h.dir=s.lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=w(e.dataset.t));document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=w(e.dataset.p));document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',w(e.dataset.a)));const L=$('lang'),a=s.lang==='ar';L.textContent=a?'EN':'عربي';L.setAttribute('aria-label',a?'Switch to English':'حوّل للعربي');L.lang=a?'en':'ar'}
+let seeing=false,cloud=null,ready=false,busy=Promise.resolve();
+function rec(){if(!s.thing||!s.day)return;const L=s.log[s.day]||[],o=L.find(x=>x.t===s.thing),sec=Math.max(o?o.sec:0,Math.round(s.sec||0)),done=!!s.done;if(!o&&sec<60&&!done)return;if(o&&o.sec===sec&&o.done===done)return;
+ s.log[s.day]=L.filter(x=>x!==o).concat({t:s.thing,sec,done,at:Date.now()});push(s.day)}
+// same day on two devices: keep the longest focus time and the latest finished or not finished
+function merge(a,b){const m=new Map();for(const x of[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])]){if(!x||typeof x.t!=='string')continue;const c={t:x.t.slice(0,90),sec:Math.max(0,+x.sec||0),done:!!x.done,at:+x.at||0},o=m.get(c.t);m.set(c.t,o?{t:c.t,sec:Math.max(o.sec,c.sec),done:(c.at>o.at?c:o).done,at:Math.max(o.at,c.at)}:c)}return[...m.values()].sort((x,y)=>x.at-y.at)}
+function push(d){if(!cloud||!ready)return;busy=busy.then(()=>cloud.doc(d).set({day:d,items:(s.log[d]||[]).map(x=>({...x}))})).catch(()=>{ready=false;if(seeing)past()})}
+async function sync(){try{if(!cloud){if(!self.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;cloud=db.collection('data/users/'+id)}
+ const q=await cloud.get();if(q.metadata&&q.metadata.fromCache)return;const far={};q.docs.forEach(x=>{const v=x.data();if(v&&/^\d{4}-\d\d-\d\d$/.test(v.day))far[v.day]=merge(v.items)});ready=true;
+ for(const d of new Set([...Object.keys(far),...Object.keys(s.log)])){const m=merge(far[d],s.log[d]);s.log[d]=m;if(JSON.stringify(m)!==JSON.stringify(far[d]||[]))push(d)}
+ save();if(seeing)past()}catch(e){ready=false}}
+const save=()=>{rec();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+let ac,wl,swT;
+// ---- prayer times: Cairo, Egyptian General Authority of Survey angles (19.5 / 17.5). Shown only on a device set to Cairo time.
+const CAIRO=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Cairo';
+function prayers(d){const r=Math.PI/180,lat=30.0444,lng=31.2357,tz=-new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset()/60,jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+2440587.5-lng/360;
+ const sun=j=>{const D=j-2451545,g=(357.529+.98560028*D)*r,q=280.459+.98564736*D,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-.00000036*D)*r,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/r/15;let eq=(q/15-ra)%24;if(eq>12)eq-=24;if(eq<-12)eq+=24;return{dec:Math.asin(Math.sin(e)*Math.sin(L)),eq}};
+ const noon=t=>12-sun(jd+t/24).eq,ang=(a,t)=>{const D=sun(jd+t/24).dec;return Math.acos((-Math.sin(a*r)-Math.sin(D)*Math.sin(lat*r))/(Math.cos(D)*Math.cos(lat*r)))/r/15},asr=t=>{const D=sun(jd+t/24).dec;return ang(-Math.atan(1/(1+Math.tan(Math.abs(lat*r-D))))/r,t)};
+ const h={Fajr:noon(5)-ang(19.5,5),Dhuhr:noon(12),Asr:noon(15)+asr(15),Maghrib:noon(18)+ang(.833,18),Isha:noon(18)+ang(17.5,18)};
+ return Object.entries(h).map(([n,t])=>{const m=Math.ceil((t+tz-lng/15)*60)+(n==='Dhuhr'?1:0);return{n:n==='Dhuhr'&&d.getDay()===5?'Jumu’ah':n,at:new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m).getTime()}})}
+let pC=null,pK='';const today=()=>{const k=dk();if(pK!==k){pK=k;pC=prayers(new Date())}return pC};
+const hhmm=t=>new Date(t).toLocaleTimeString(LC(),{hour:'numeric',minute:'2-digit'});
+function duePrayer(){if(!CAIRO)return null;const n=Date.now();return today().find(x=>n>=x.at&&n<x.at+45*6e4&&!s.pr[dk()+x.n])||null}
+// ---- timer
+const total=()=>s.len*60,left=()=>s.end?Math.max(0,Math.ceil((s.end-Date.now())/1000)):(s.left??total()),spent=()=>(s.sec||0)+(s.end?s.from-left():0);
+const hm=x=>{const m=Math.floor(x/60);return m<60?w('min')(m):(w('h')(Math.floor(m/60))+(m%60?w('min')(m%60):'')).trim()};
+function beep(){try{[0,.28,.56].forEach((o,i)=>{const g=ac.createGain(),v=ac.createOscillator();v.frequency.value=[523,659,784][i];g.gain.setValueAtTime(.0001,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+o+.03);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+o+.5);v.connect(g).connect(ac.destination);v.start(ac.currentTime+o);v.stop(ac.currentTime+o+.55)})}catch(e){}}
+async function awake(on){try{if(on&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>{wl=null}}else if(!on&&wl){await wl.release()}}catch(e){wl=null}}
+function start(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}s.from=left()||total();s.end=Date.now()+s.from*1000;s.msg='';save();awake(true);draw();ask()}
+function stop(msg,at=Date.now()){if(!s.end)return;const l=Math.max(0,Math.min(s.from,Math.ceil((s.end-at)/1000)));s.sec=(s.sec||0)+s.from-l;s.left=l||total();s.end=null;s.msg=msg||'';save();awake(false);draw();plan()}
+// ---- views
+function draw(){const n=new Date(),stale=s.thing&&s.day!==dk()&&!s.end,v=!s.thing||stale?'pick':s.done?'fin':'work';
+ for(const i of['pick','work','fin'])$(i).hidden=seeing||i!==v;$('past').hidden=!seeing;$('hist').hidden=!!s.end&&!seeing;$('hist').textContent=w(seeing?'back':'open');if(seeing)past();
+ $('date').textContent=n.toLocaleDateString(LC(),{weekday:'long',month:'short',day:'numeric'});
+ if(v==='pick'){const k=stale&&!s.done;$('keep').hidden=!k;if(k)$('keep').textContent=w('keep')+s.thing}
+ if(v==='work'){$('name').textContent=s.thing;$('name').className=s.thing.length>38?'long':'';$('len').innerHTML=[15,25,45,60].map(m=>`<button data-m="${m}" aria-pressed="${m===s.len}">${w('min')(m)}</button>`).join('');$('len').hidden=!!s.end||s.left!=null&&s.left!==total();$('done').hidden=$('change').hidden=!!s.end;$('run').textContent=s.end?w('pause'):s.left!=null&&s.left!==total()?w('cont'):w('go');$('parkN').textContent=say(s.msg)||(s.ideas.length?w('n')(s.ideas.length):'')}
+ if(v==='fin'){$('finT').textContent=s.thing;$('finT').className=s.thing.length>38?'long':'';$('finS').textContent=s.sec>=60?hm(s.sec)+w('focus'):w('doneS');$('ideasW').hidden=!s.ideas.length;$('ideas').replaceChildren(...s.ideas.map(t=>{const l=document.createElement('li');l.dir='auto';l.textContent=t;return l}))}
+ tick()}
+const shift=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return dk(x)};
+function stats(){const D=Object.keys(s.log).sort(),ok=new Set(D.filter(d=>s.log[d].some(x=>x.done)));let best=0,row=0,things=0,sec=0;for(const d of D){for(const x of s.log[d]){sec+=x.sec;if(x.done)things++}}
+ for(const d of ok){let n=0,k=d;if(ok.has(shift(d,-1)))continue;while(ok.has(k)){n++;k=shift(k,1)}best=Math.max(best,n)}
+ let k=ok.has(dk())?dk():shift(dk(),-1);while(ok.has(k)){row++;k=shift(k,-1)}return{ok,best,row,things,sec}}
+function past(){const S=stats(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},fd=(d,o)=>new Date(d+'T12:00').toLocaleDateString(LC(),o),live=d=>(s.log[d]||[]).filter(x=>x.done||x.sec>=60),tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const item=(p,a,b,ok)=>{const r=el('div','it'),d=el('span','dot'),t=el('span'),nm=el('bdi','',a);t.append(nm);d.style.setProperty('--p',p);if(ok)d.innerHTML=tick;const m=el('small','',b);t.append(m);r.append(d,t);return r};
+ $('week').replaceChildren(...[-6,-5,-4,-3,-2,-1,0].map(n=>{const d=shift(dk(),n),c=el('span',S.ok.has(d)?'ok':live(d).length?'some':'');c.append(el('i'),fd(d,{weekday:'short'}));return c}));
+ $('nums').replaceChildren(...[[S.row,w('row')(S.row)],[S.things,w('fin')(S.things)],[hm(S.sec),w('tot')]].map(([a,b])=>{const c=el('div');c.append(el('dt','',b),el('dd','',a));return c}));
+ const H=Math.floor(S.sec/360)/10;$('ach').replaceChildren(...[[S.things,1],[S.best,3],[S.best,7],[S.ok.size,10],[S.ok.size,30],[H,10],[H,50]].map(([a,b],i)=>item(Math.min(100,a/b*100),w('A')[i],a>=b?w('got'):w('of')(a,b),a>=b)));
+ const L=Object.keys(s.log).sort().reverse().flatMap(d=>live(d).slice().reverse().map(x=>item(x.done?100:0,x.t,fd(d,{weekday:'short',day:'numeric',month:'short'})+(s.lang==='ar'?'، ':', ')+(x.sec>=60?hm(x.sec):x.done?w('doneS'):'')+(x.done?'':(s.lang==='ar'?'، ':', ')+w('half')),x.done)));
+ $('days').replaceChildren(...(L.length?L:[el('p','note',w('none'))]));$('where').textContent=w(ready?'cloud':'local')}
+let shown=dk();function tick(){if(shown!==dk()){shown=dk();draw();return}
+ if(CAIRO){let x=today().find(q=>q.at>Date.now());if(!x){const d=new Date();d.setDate(d.getDate()+1);x=prayers(d)[0]}$('next').textContent=pn(x.n)+' '+hhmm(x.at)}
+ if(s.end&&left()<=0){if(Date.now()-s.end<3000)beep();stop(['sess'],s.end);return}
+ const P=duePrayer();$('pray').hidden=!P;if(P){$('prayT').textContent=w('pray')(pn(P.n));if(s.end&&s.held!==dk()+P.n){s.held=dk()+P.n;if(Date.now()-P.at<3000)beep();stop(['held',P.n],Math.max(P.at,s.end-s.from*1000))}}
+ if(!$('work').hidden){const l=left();$('clock').textContent=Math.floor(l/60)+':'+p2(l%60);$('arc').style.strokeDashoffset=100*(1-l/total());$('spent').textContent=hm(spent())+w('today');document.title=s.end?Math.floor(l/60)+':'+p2(l%60)+' One Thing':'One Thing'}}
+// ---- phone app only: reminders that ring when the app is closed, the back button, new versions
+const V=1,CAP=self.Capacitor,NAT=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),LN=NAT&&CAP.Plugins.LocalNotifications,APK='https://github.com/Abdelrahman-Rawhy/yawmi/releases/download/one-thing/OneThing.apk';
+function wanted(now){const out=[],add=(id,at,title,body,channelId)=>{if(at>now+1000)out.push({id,title,body,channelId,smallIcon:'ic_stat_one',schedule:{at:new Date(at),allowWhileIdle:true}})},days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(now);d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d}),all=CAIRO?days.flatMap(prayers):[];
+ if(s.end&&!all.some(p=>p.at>now&&p.at<s.end))add(1,s.end,w('nS'),w('nSb'),'timer');
+ if(s.rem.p)all.forEach((p,i)=>add(100+i,p.at,w('nP')(pn(p.n)),w('nPb'),'prayer'));
+ if(s.rem.d)days.forEach((d,i)=>{const a=new Date(d);a.setHours(8,0,0,0);if(!(s.thing&&s.day===dk(d)))add(200+i,a.getTime(),w('nD'),w('nDb'),'day')});return out}
+let line=Promise.resolve();function plan(){if(!LN)return line;return line=line.then(async()=>{const p=await LN.checkPermissions();$('remN').hidden=p.display==='granted';$('remN').textContent=w('off');if(p.display!=='granted')return;
+ const old=(await LN.getPending()).notifications;if(old.length)await LN.cancel({notifications:old.map(x=>({id:x.id}))});const n=wanted(Date.now());if(n.length)await LN.schedule({notifications:n})}).catch(e=>console.log('reminders',e))}
+async function ask(){if(!LN)return;try{if((await LN.checkPermissions()).display!=='granted')await LN.requestPermissions()}catch(e){}plan()}
+async function newer(){if(!NAT)return;try{const j=await(await fetch('https://raw.githubusercontent.com/Abdelrahman-Rawhy/yawmi/main/one/version.json',{cache:'no-store'})).json();$('upd').hidden=!(j.v>V);$('upd').href=APK;$('upd').target='_blank';$('upd').textContent=w('upd');s.nv=j.v>V;$('hist').style.color=s.nv?'var(--hot)':''}catch(e){}}
+if(NAT){$('rem').hidden=false;$('remP').checked=s.rem.p;$('remD').checked=s.rem.d;$('remP').onchange=()=>{s.rem.p=$('remP').checked;save();ask()};$('remD').onchange=()=>{s.rem.d=$('remD').checked;save();ask()};
+ if(LN)for(const[id,name]of[['timer','Session timer'],['prayer','Prayer times'],['day','Morning question']])LN.createChannel({id,name,importance:id==='day'?4:5,visibility:1,vibration:true}).catch(()=>{});
+ const A=CAP.Plugins.App;if(A)A.addListener('backButton',()=>{if($('dlg').open)$('dlg').close();else if(seeing)$('hist').click();else A.minimizeApp()})}
+// ---- actions
+$('form').onsubmit=e=>{e.preventDefault();const t=$('thing').value.trim();if(!t){$('thing').focus();$('pickN').textContent=w('first');return}const had=(s.log[dk()]||[]).find(x=>x.t===t);s={lang:s.lang,log:s.log,rem:s.rem,len:s.len,pr:s.pr,ideas:s.day===dk()?s.ideas:[],sec:had?had.sec:0,thing:t,day:dk(),done:false};$('thing').value='';$('thing').blur();save();draw();ask()};
+$('thing').oninput=()=>{s.draft=$('thing').value;save()};$('idea').oninput=()=>{s.dIdea=$('idea').value;save()};
+$('keep').onclick=()=>{s.day=dk();s.sec=0;save();draw()};
+$('len').onclick=e=>{const m=+(e.target.dataset.m||0);if(m){s.len=m;s.left=null;save();draw()}};
+$('run').onclick=()=>s.end?stop():start();
+$('done').onclick=()=>{s.done=true;save();draw();scrollTo(0,0)};$('undo').onclick=()=>{s.done=false;save();draw()};
+$('park').onsubmit=e=>{e.preventDefault();const t=$('idea').value.trim();if(!t)return;s.ideas.push(t);s.dIdea='';s.msg='';$('idea').value='';save();draw()};
+$('prayed').onclick=()=>{const P=duePrayer();if(P){s.pr={...Object.fromEntries(Object.entries(s.pr).filter(([k])=>k.startsWith(dk()))),[dk()+P.n]:1};s.msg=['accept'];save();draw()}};
+$('change').onclick=()=>{let n=10;clearInterval(swT);const f=()=>{$('sw').disabled=n>0;$('sw').textContent=n>0?w('sw')+' ('+n+')':w('sw');if(n--<=0)clearInterval(swT)};f();swT=setInterval(f,1000);$('dlg').showModal();$('stay').focus()};
+$('stay').onclick=()=>$('dlg').close();$('dlg').onclose=()=>clearInterval(swT);
+$('sw').onclick=()=>{$('dlg').close();const d=s.thing;s.thing='';s.left=null;s.done=false;save();draw();$('thing').value=d;$('thing').focus()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();if(s.end)awake(true);sync();plan();newer()}});
+$('thing').value=s.draft&&!s.thing?s.draft:'';$('idea').value=s.dIdea||'';
+$('hist').onclick=()=>{seeing=!seeing;draw();scrollTo(0,0);if(seeing)$('pastT').focus()};
+$('lang').onclick=()=>{s.lang=s.lang==='ar'?'en':'ar';save();words();draw();plan();newer()};
+words();save();if(s.end)awake(true);draw();sync();plan();newer();setInterval(tick,500);
+self.oneT={prayers,hhmm,merge,wanted};
+}
+</script></body></html>
