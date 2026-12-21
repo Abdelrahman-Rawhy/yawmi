@@ -7,6 +7,8 @@ adb shell setprop persist.sys.timezone Africa/Cairo || true
 adb shell settings put global hide_error_dialogs 1
 adb install -r OneThing.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION
+adb shell settings put secure location_mode 3; adb emu geo fix 29.9187 31.2001 || true
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity
 sleep 25
@@ -37,5 +39,10 @@ I=[Image.open(f).convert('RGB').resize((324,720)) for f in('s1.png','s2.png','s3
 d=base64.b64encode(b.getvalue()).decode()
 for i in range(0,len(d),1000):print('IMG '+d[i:i+1000])
 PY
+# the place: open the app again, go to History and read the row (for information, a virtual phone may have no location)
+adb shell cmd statusbar collapse; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 6
+for i in 1 2 3; do adb emu geo fix 29.9187 31.2001 >/dev/null || true; sleep 2; done
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | grep -oE 'text="[^"]*(AM|PM)"' || true
+adb logcat -d | grep -iE 'Capacitor/Console' | tail -5 || true
 [ "$N" -gt 5 ] || { echo 'No reminders were scheduled'; exit 1; }
 [ "$L" -gt 0 ] || { echo 'No countdown in the notification bar'; exit 1; }

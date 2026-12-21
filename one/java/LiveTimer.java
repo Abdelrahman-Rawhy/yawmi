@@ -50,11 +50,13 @@ public class LiveTimer extends Plugin {
             .setTimeoutAfter(Math.max(1000, stop - now))
             .setContentIntent(tap).build();
         nm().notify(ID, n);
+        SelfUpdate.prefs(getContext()).edit().putLong("sessionEnd", stop).apply();
         call.resolve();
     }
 
     @PluginMethod
     public void hide(PluginCall call) {
+        SelfUpdate.prefs(getContext()).edit().putLong("sessionEnd", 0).apply();
         nm().cancel(ID);
         call.resolve();
     }
