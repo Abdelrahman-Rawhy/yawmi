@@ -1,8 +1,8 @@
-name: Build One Thing
+name: One Thing check
 
 on:
   push:
-    branches: [main]
+    branches: [one-diag]
     paths: ['one/**', '.github/workflows/build-one.yml']
   workflow_dispatch:
 
@@ -63,13 +63,4 @@ jobs:
           profile: pixel_6
           disable-animations: true
           working-directory: one
-          script: bash phone-test.sh
-      - name: Publish release, never as latest, because Yawmi updates from that link
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: one-thing
-          name: One Thing 1.${{ github.run_number }}
-          make_latest: false
-          files: one/OneThing.apk
-          body: |
-            Finish one thing a day. Download **OneThing.apk** below and open it on your Android phone.
+          script: bash diag.sh
