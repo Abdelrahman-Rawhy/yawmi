@@ -21,7 +21,7 @@ async def main():
     await q.evaluate("MODE='second';GEO.length=0");await q.tap('#locB');await q.wait_for_timeout(400);ck('second try',await q.evaluate("GEO.join()")=='false,true');ck('then found','دوس' in await q.inner_text('#locS'))
     await q.evaluate("MODE='no'");h=await q.evaluate("locB.offsetHeight");await q.tap('#locB');await q.wait_for_timeout(500);t=await q.inner_text('#locS');ck('says it keeps the last place','آخر مكان' in t or t);ck('row keeps its height',await q.evaluate("locB.offsetHeight")==h)
     await q.screenshot(path=O+'n1.png')
-    await q.tap('#remP');await q.wait_for_timeout(60);x=await q.evaluate("getComputedStyle(remP).backgroundPositionX");ck('switch slides',0<float(x[:-2])<20 or x);await q.tap('#remP');await q.tap('#hist');await q.wait_for_timeout(600)
+    await q.tap('#remP');await q.wait_for_timeout(60);x=await q.evaluate("new DOMMatrix(getComputedStyle(remP,'::before').transform).e");ck('switch slides',0<x<20 or x);await q.tap('#remP');await q.tap('#hist');await q.wait_for_timeout(600)
     R="(()=>{const r=document.querySelector('.stage:not([hidden]) .disc').getBoundingClientRect();return[r.y,r.width].map(Math.round)})()"
     KB=lambda on:q.set_viewport_size({'width':360,'height':447 if on else 784})
     # keyboard, first time: learns its height
