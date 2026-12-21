@@ -28,15 +28,30 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 #pray p{margin:0;flex:1;font-weight:500;line-height:1.35}
 #pray button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#160501;color:#fff;font-weight:500}
 .stage{flex:1;width:100%;display:grid;place-items:center;align-content:center;gap:24px}
-.disc{position:relative;width:min(100%,400px,58vh);min-width:290px;aspect-ratio:1;border-radius:50%;background:var(--disc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:13%;text-align:center}
+.disc{position:relative;flex:none;width:min(100%,400px,calc(var(--h,1vh)*58));aspect-ratio:1;min-height:0;container-type:inline-size;border-radius:50%;background:var(--disc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6%;padding:11%;text-align:center}
 .disc svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.disc h1{margin:0;font-size:clamp(22px,7vw,34px);line-height:1.12;font-weight:600;overflow-wrap:anywhere;max-height:4.75em;padding-bottom:.14em;overflow:hidden}
-.disc h1.long{font-size:clamp(18px,5vw,23px)}
-#clock{font-size:clamp(44px,15vw,66px);line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
-.disc small{font-size:15px;color:var(--on2)}
-#thing{width:100%;padding:8px 2px;border:0;border-bottom:2px solid var(--on2);border-radius:0;background:none;text-align:center;font-size:19px;font-weight:500}
-#thing{caret-color:var(--on);transition:border-color .2s,box-shadow .2s}#thing:focus{border-color:var(--on);box-shadow:0 1px 0 var(--on)}#park input:focus{border-color:var(--ink)}
+.disc h1{margin:0;font-size:8.8cqw;line-height:1.12;font-weight:600;overflow-wrap:anywhere;max-height:4.75em;padding-bottom:.14em;overflow:hidden}
+.disc h1.long{font-size:6.6cqw}
+#clock{font-size:18cqw;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
+.disc small{font-size:max(13px,4.4cqw);color:var(--on2)}
+#thing{width:100%;padding:8px 2px;border:0;border-bottom:2px solid var(--on2);border-radius:0;background:none;text-align:center;font-size:max(16px,5.4cqw);font-weight:500}
+#thing{caret-color:var(--on);transition:border-color .2s}#thing:focus{border-color:var(--on)}#park input:focus{border-color:var(--ink)}
 #thing::placeholder{color:var(--on2);opacity:1}
+.stage,.disc,#past{transform-origin:50% 0}.stage{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+/* turning the phone or opening the keyboard: the page keeps its full height and slides, so nothing is resized or cut */
+body.kb main{position:fixed;inset:0 0 auto;height:calc(var(--h)*100);min-height:0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#pick>.note,#pick>.txt,.fade{transition:opacity .2s,visibility .2s}body.kb #pick>.note,body.kb #pick>.txt,body.kb #hist,.fade.off{opacity:0;visibility:hidden}
+#arc{transition:stroke-dashoffset .5s linear}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}@keyframes show{from{opacity:0}}
+.stage>:not(.disc),#past>*,#pray{animation:in .35s cubic-bezier(.2,.8,.2,1) backwards}.disc>*{animation:show .35s backwards}
+button{transition:transform .12s,opacity .2s}button:active{transform:scale(.96)}
+#done{max-width:220px;overflow:hidden;white-space:nowrap;transition:max-width .3s,padding .3s,margin .3s,opacity .2s,visibility .2s}#done.off{max-width:0;padding-inline:0;margin-inline:-6px;border-color:transparent;opacity:0;visibility:hidden}
+@media (orientation:landscape) and (max-height:560px){
+ body:not(.seeing) main{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-content:center;align-items:center;justify-items:center}
+ body:not(.seeing) .stage{display:contents}
+ body:not(.seeing) .disc{grid-column:1;grid-row:1/span 9;width:min(100%,calc(var(--h,1vh)*100 - 48px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px)))}
+ body:not(.seeing) main>:not(.stage),body:not(.seeing) .stage>:not(.disc){grid-column:2;margin-block:5px}
+}
 .go{min-height:56px;padding:0 34px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:600}
 .alt{min-height:56px;padding:0 24px;border:1.5px solid var(--line);border-radius:99px;background:none;font-weight:500}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
@@ -68,11 +83,11 @@ dialog .go{width:100%;background:var(--on);color:var(--disc)}dialog .txt{margin-
 <section class="stage" id="work" hidden>
  <div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="none" stroke="var(--on2)" stroke-opacity=".28" stroke-width="1.6"/><circle id="arc" cx="50" cy="50" r="46.5" fill="none" stroke="var(--on)" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg>
   <h1 id="name" dir="auto"></h1><div id="clock" role="timer" dir="ltr"></div><small id="spent"></small></div>
- <div class="len" id="len" role="group" data-a="len"></div>
+ <div class="len fade" id="len" role="group" data-a="len"></div>
  <div class="row"><button class="go" id="run"></button><button class="alt" id="done" data-t="done"></button></div>
  <form id="park"><input id="idea" maxlength="200" autocomplete="off" dir="auto" data-a="parkP" data-p="parkP"><button data-t="park"></button></form>
  <p class="note" id="parkN" role="status"></p>
- <button class="txt" id="change" data-t="change"></button>
+ <button class="txt fade" id="change" data-t="change"></button>
 </section>
 <section class="stage" id="fin" hidden>
  <div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 51l11 11 22-25" fill="none" stroke="var(--on)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 50 50) translate(0 -22)"/></svg><div style="height:30%"></div><h1 id="finT" dir="auto"></h1><small id="finS"></small></div>
@@ -90,7 +105,7 @@ dialog .go{width:100%;background:var(--on);color:var(--disc)}dialog .txt{margin-
  <button class="alt" id="upd" hidden style="display:block;margin:26px auto 0"></button>
  <p class="note" id="where" style="margin:22px auto 0"></p>
 </section>
-<button class="txt" id="hist"></button>
+<button class="txt fade" id="hist"></button>
 </main>
 <dialog id="dlg"><h2 data-t="stayQ"></h2><p data-t="stayP"></p><button class="go" id="stay" data-t="stay"></button><button class="txt" id="sw" disabled></button></dialog>
 <script>
@@ -160,10 +175,10 @@ function start(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}s.from=left
 function stop(msg,at=Date.now()){if(!s.end)return;const l=Math.max(0,Math.min(s.from,Math.ceil((s.end-at)/1000)));s.sec=(s.sec||0)+s.from-l;s.left=l||total();s.end=null;s.msg=msg||'';save();awake(false);draw();plan()}
 // ---- views
 function draw(){const n=new Date(),stale=s.thing&&s.day!==dk()&&!s.end,v=!s.thing||stale?'pick':s.done?'fin':'work';
- for(const i of['pick','work','fin'])$(i).hidden=seeing||i!==v;$('past').hidden=!seeing;$('hist').hidden=!!s.end&&!seeing;$('hist').textContent=w(seeing?'back':'open');if(seeing)past();
+ for(const i of['pick','work','fin'])$(i).hidden=seeing||i!==v;$('past').hidden=!seeing;$('hist').classList.toggle('off',!!s.end&&!seeing);document.body.classList.toggle('seeing',seeing);$('hist').textContent=w(seeing?'back':'open');if(seeing)past();
  $('date').textContent=n.toLocaleDateString(LC(),{weekday:'long',month:'short',day:'numeric'});
  if(v==='pick'){const k=stale&&!s.done;$('keep').hidden=!k;if(k)$('keep').textContent=w('keep')+s.thing}
- if(v==='work'){$('name').textContent=s.thing;$('name').className=s.thing.length>38?'long':'';$('len').innerHTML=[15,25,45,60].map(m=>`<button data-m="${m}" aria-pressed="${m===s.len}">${w('min')(m)}</button>`).join('');$('len').hidden=!!s.end||s.left!=null&&s.left!==total();$('done').hidden=$('change').hidden=!!s.end;$('run').textContent=s.end?w('pause'):s.left!=null&&s.left!==total()?w('cont'):w('go');$('parkN').textContent=say(s.msg)||(s.ideas.length?w('n')(s.ideas.length):'')}
+ if(v==='work'){$('name').textContent=s.thing;$('name').className=s.thing.length>38?'long':'';$('len').innerHTML=[15,25,45,60].map(m=>`<button data-m="${m}" aria-pressed="${m===s.len}">${w('min')(m)}</button>`).join('');$('len').classList.toggle('off',!!s.end||s.left!=null&&s.left!==total());for(const i of['done','change'])$(i).classList.toggle('off',!!s.end);$('run').textContent=s.end?w('pause'):s.left!=null&&s.left!==total()?w('cont'):w('go');$('parkN').textContent=say(s.msg)||(s.ideas.length?w('n')(s.ideas.length):'')}
  if(v==='fin'){$('finT').textContent=s.thing;$('finT').className=s.thing.length>38?'long':'';$('finS').textContent=s.sec>=60?hm(s.sec)+w('focus'):w('doneS');$('ideasW').hidden=!s.ideas.length;$('ideas').replaceChildren(...s.ideas.map(t=>{const l=document.createElement('li');l.dir='auto';l.textContent=t;return l}))}
  tick()}
 const shift=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return dk(x)};
@@ -183,7 +198,7 @@ let shown=dk();function tick(){if(shown!==dk()){shown=dk();draw();return}
  const P=duePrayer();$('pray').hidden=!P;if(P){$('prayT').textContent=w('pray')(pn(P.n));if(s.end&&s.held!==dk()+P.n){s.held=dk()+P.n;if(Date.now()-P.at<3000)beep();stop(['held',P.n],Math.max(P.at,s.end-s.from*1000))}}
  if(!$('work').hidden){const l=left();$('clock').textContent=Math.floor(l/60)+':'+p2(l%60);$('arc').style.strokeDashoffset=100*(1-l/total());$('spent').textContent=hm(spent())+w('today');document.title=s.end?Math.floor(l/60)+':'+p2(l%60)+' One Thing':'One Thing'}}
 // ---- phone app only: reminders that ring when the app is closed, the back button, new versions
-const V=3,CAP=self.Capacitor,NAT=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),LN=NAT&&CAP.Plugins.LocalNotifications,LT=NAT&&CAP.Plugins.LiveTimer;
+const V=4,CAP=self.Capacitor,NAT=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),LN=NAT&&CAP.Plugins.LocalNotifications,LT=NAT&&CAP.Plugins.LiveTimer;
 function wanted(now){const out=[],add=(id,at,title,body,channelId)=>{if(at>now+1000)out.push({id,title,body,channelId,smallIcon:'ic_stat_one',schedule:{at:new Date(at),allowWhileIdle:true}})},days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(now);d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d}),all=days.flatMap(d=>prayers(d));
  if(s.end&&!all.some(p=>p.at>now&&p.at<s.end))add(1,s.end,w('nS'),w('nSb'),'timer');
  if(s.rem.p)all.forEach((p,i)=>add(100+i,p.at,w('nP')(pn(p.n)),w('nPb'),'prayer'));
@@ -207,6 +222,16 @@ async function upNow(){const b=$('upd');b.disabled=true;b.textContent=w('upg');t
 if(NAT){$('rem').hidden=false;$('locB').onclick=()=>locate(true);$('upd').onclick=upNow;locRow();if(UP)UP.setLang({ar:s.lang==='ar'}).catch(()=>{});const back=()=>{if(s.loc&&Date.now()-s.loc.at>18e5)locate();else named()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});back();$('remP').checked=s.rem.p;$('remD').checked=s.rem.d;$('remP').onchange=()=>{s.rem.p=$('remP').checked;save();ask()};$('remD').onchange=()=>{s.rem.d=$('remD').checked;save();ask()};
  if(LN)for(const[id,name]of[['timer','Session timer'],['prayer','Prayer times'],['day','Morning question']])LN.createChannel({id,name,importance:id==='day'?4:5,visibility:1,vibration:true}).catch(()=>{});
  const A=CAP.Plugins.App;if(A)A.addListener('backButton',()=>{if($('dlg').open)$('dlg').close();else if(seeing)$('hist').click();else A.minimizeApp()})}
+// ---- keyboard and turning the phone
+let W0=0,H0=0;function fit(){const w=innerWidth,h=innerHeight,f=document.activeElement,typing=f&&(f.id==='thing'||f.id==='idea');
+ if(w!==W0){W0=w;H0=0}const was=document.body.classList.contains('kb');if(h>H0||!typing&&!was)H0=h;
+ document.documentElement.style.setProperty('--h',H0/100+'px');const kb=typing&&h<H0-110,M=document.querySelector('main'),P=$('pick');
+ document.body.classList.toggle('kb',kb);if(was&&!kb&&typing)f.blur();if(!kb){M.style.transform=P.style.transform='';if(was&&!typing)H0=h;return}
+ const top=e=>{let y=0;for(;e&&e!==M;e=e.offsetParent)y+=e.offsetTop;return y};
+ if(f.id==='thing'&&w<h*1.6&&getComputedStyle(P).display!=='contents'){const d=P.querySelector('.disc'),b=P.querySelector('.row'),y=top(d),need=top(b)+b.offsetHeight-y,from=document.querySelector('header').offsetTop+document.querySelector('header').offsetHeight+6,k=Math.min(1,Math.max(.4,(h-from-12)/need));
+  const y0=top(P);P.style.transform=`translateY(${from-y0-(y-y0)*k}px) scale(${k})`;M.style.transform=''}
+ else{P.style.transform='';M.style.transform=`translateY(${-Math.max(0,top(f)+f.offsetHeight+14-h)}px)`}}
+addEventListener('resize',fit);addEventListener('focusin',()=>setTimeout(fit,0));addEventListener('focusout',()=>setTimeout(fit,60));fit();
 // ---- actions
 $('form').onsubmit=e=>{e.preventDefault();const t=$('thing').value.trim();if(!t){$('thing').focus();$('pickN').textContent=w('first');return}const had=(s.log[dk()]||[]).find(x=>x.t===t);s={...s,ideas:s.day===dk()?s.ideas:[],sec:had?had.sec:0,thing:t,day:dk(),done:false,left:null,end:null,from:0,held:'',msg:'',draft:'',dIdea:''};$('thing').value='';$('thing').blur();save();draw();ask()};
 $('thing').oninput=()=>{s.draft=$('thing').value;save()};$('idea').oninput=()=>{s.dIdea=$('idea').value;save()};

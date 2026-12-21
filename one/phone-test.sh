@@ -20,6 +20,23 @@ adb shell dumpsys alarm | grep -B1 -A4 "$P" | head -20 || true
 for i in 1 2 3; do adb shell input tap 540 1110; sleep 3; adb shell input text 'Stroke%sassignment'; sleep 1; adb shell input keyevent 66; sleep 5
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | grep -q 'text="Start"' && break; done
 adb exec-out screencap -p > s2.png
+# the place: pretend the phone is in Alexandria, pause the session, open History and tap the place row
+adb shell cmd location set-location-enabled true || true
+adb shell appops set com.android.shell android:mock_location allow || true
+for p in network fused gps; do adb shell cmd location providers add-test-provider $p || true; adb shell cmd location providers set-test-provider-enabled $p true || true; done
+spot(){ for p in network fused gps; do adb shell cmd location providers set-test-provider-location $p --location 31.2001,29.9187 --accuracy 50 >/dev/null 2>&1 || true; done; }
+ui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
+press(){ ui; set -- $(grep -oE "text=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
+press 'History and'; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 2
+press 'Prayer times for'; for i in 1 2 3 4 5 6 7 8; do spot; sleep 2; done
+ui; echo "PLACE: $(grep -oE 'text="(Prayer times for|Finding|Location is|Could not|Tap to update)[^"]*"' u.xml | tr '\n' ' ')"
+adb shell dumpsys location | grep -i onething | head -5 || true
+adb exec-out screencap -p > s1.png; python3 - <<'PY' || true
+from PIL import Image;import base64,io
+b=io.BytesIO();Image.open('s1.png').convert('RGB').resize((324,720)).save(b,'JPEG',quality=60);d=base64.b64encode(b.getvalue()).decode()
+for i in range(0,len(d),1000):print('IM2 '+d[i:i+1000])
+PY
+adb shell input keyevent 4; sleep 2
 # start a session, leave the app, kill it, and look for the countdown in the notification bar
 for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true
 Y=$(grep -oE 'text="Start"[^>]*bounds="[^"]*"' u.xml | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true); [ -n "$Y" ] && break; sleep 3; done
@@ -38,22 +55,6 @@ from PIL import Image;import base64,io
 I=[Image.open(f).convert('RGB').resize((324,720)) for f in('s1.png','s2.png','s3.png')];c=Image.new('RGB',(992,720));c.paste(I[0],(0,0));c.paste(I[1],(334,0));c.paste(I[2],(668,0));b=io.BytesIO();c.save(b,'JPEG',quality=55)
 d=base64.b64encode(b.getvalue()).decode()
 for i in range(0,len(d),1000):print('IMG '+d[i:i+1000])
-PY
-# the place: pretend the phone is in Alexandria, pause the session, open History and tap the place row
-adb shell cmd statusbar collapse; adb shell cmd location set-location-enabled true || true
-adb shell appops set com.android.shell android:mock_location allow || true
-for p in network fused gps; do adb shell cmd location providers add-test-provider $p || true; adb shell cmd location providers set-test-provider-enabled $p true || true; done
-spot(){ for p in network fused gps; do adb shell cmd location providers set-test-provider-location $p --location 31.2001,29.9187 --accuracy 50 >/dev/null 2>&1 || true; done; }
-ui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
-press(){ ui; set -- $(grep -oE "text=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
-adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 5; press Pause; press 'History and'; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 2
-press 'Prayer times for'; for i in 1 2 3 4 5 6 7 8; do spot; sleep 2; done
-ui; echo "PLACE: $(grep -oE 'text="(Prayer times for|Finding|Location is|Could not|Tap to update)[^"]*"' u.xml | tr '\n' ' ')"
-adb shell dumpsys location | grep -i onething | head -5 || true
-adb exec-out screencap -p > s1.png; python3 - <<'PY' || true
-from PIL import Image;import base64,io
-b=io.BytesIO();Image.open('s1.png').convert('RGB').resize((324,720)).save(b,'JPEG',quality=60);d=base64.b64encode(b.getvalue()).decode()
-for i in range(0,len(d),1000):print('IM2 '+d[i:i+1000])
 PY
 [ "$N" -gt 5 ] || { echo 'No reminders were scheduled'; exit 1; }
 [ "$L" -gt 0 ] || { echo 'No countdown in the notification bar'; exit 1; }
