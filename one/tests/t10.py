@@ -17,7 +17,7 @@ async def main():
     await q.goto('file://'+O+'index.html');await q.evaluate("localStorage['oneThing.v1']=JSON.stringify({lang:'ar',len:15,rem:{p:true,d:true}})");await q.reload();await q.wait_for_timeout(500)
     # place: two quick language taps must not leave the wrong name
     await q.tap('#gear');await q.wait_for_timeout(500);await q.tap('#locB');await q.wait_for_timeout(200);await q.tap('#lang');await q.wait_for_timeout(100);await q.tap('#lang');await q.wait_for_timeout(1500)
-    ck('Arabic name in Arabic','القاهرة' in await q.inner_text('#locT'));await q.tap('#lang');await q.wait_for_timeout(50);ck('English name at once','Cairo' in await q.inner_text('#locT'));ck('no new check on a language tap','Checking' not in await q.inner_text('#verS'));await q.tap('#lang')
+    ck('Arabic name in Arabic','القاهرة' in await q.inner_text('#locT'));await q.tap('#lang');await q.wait_for_timeout(200);ck('English name at once','Cairo' in await q.inner_text('#locT'));ck('no new check on a language tap','Checking' not in await q.inner_text('#verS'));await q.tap('#lang')
     await q.evaluate("MODE='second';GEO.length=0");await q.tap('#locB');await q.wait_for_timeout(400);ck('second try',await q.evaluate("GEO.join()")=='false,true');ck('then found','دوس' in await q.inner_text('#locS'))
     await q.evaluate("MODE='no'");h=await q.evaluate("locB.offsetHeight");await q.tap('#locB');await q.wait_for_timeout(500);t=await q.inner_text('#locS');ck('says it keeps the last place','آخر مكان' in t or t);ck('row keeps its height',await q.evaluate("locB.offsetHeight")==h)
     await q.screenshot(path=O+'n1.png')

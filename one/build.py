@@ -8,7 +8,7 @@ css=''
 for fam,w,n,src,ur in F:
     shutil.copy('node_modules/'+src,f'www/{n}.woff2')
     css+="@font-face{font-family:%s;font-weight:%s;font-display:swap;src:url(%s.woff2) format('woff2')%s}\n"%(fam,w,n,';unicode-range:'+ur if ur else '')
-css+=':root{--t:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--b:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}main{padding-top:calc(12px + var(--t))!important;padding-bottom:calc(24px + var(--b))!important}body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}\n'
+css+=':root{--t:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--b:var(--sb,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}main{padding-top:calc(12px + var(--t))!important;padding-bottom:calc(24px + var(--b))!important}body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}\n'
 s,n=re.subn(r'<link href="https://fonts[^>]*>\n','',s);assert n==1
 assert s.count('</style></head>')==1
 s=s.replace('</style></head>',css+'</style></head>').replace('initial-scale=1"','initial-scale=1,viewport-fit=cover"')

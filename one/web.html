@@ -23,10 +23,10 @@ main{min-height:100%;max-width:560px;margin:auto;padding:20px 20px 28px;display:
 header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;color:var(--mu);font-size:15px}
 #date{flex:1}#gear{flex:none;width:44px;height:44px;margin-inline-end:-10px;padding:10px;border:0;border-radius:50%;background:none;color:var(--ink)}#gear svg{display:block;width:24px;height:24px}#lang{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:99px;background:none;font-size:15px;color:var(--ink)}
 [lang=ar] .disc h1{line-height:1.35}
-#pray{width:100%;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;border-radius:22px;background:var(--hot);color:#160501}
-:root[data-theme=light] #pray{color:#fff}
-#pray p{margin:0;flex:1;font-weight:500;line-height:1.35}
-#pray button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#160501;color:#fff;font-weight:500}
+.pray{width:100%;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;border-radius:22px;background:var(--hot);color:#160501}
+:root[data-theme=light] .pray{color:#fff}
+.pray p{margin:0;flex:1;font-weight:500;line-height:1.35}
+.pray button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#160501;color:#fff;font-weight:500}
 .stage{flex:1;width:100%;display:grid;place-items:center;align-content:center;gap:24px}
 .disc{position:relative;flex:none;width:min(100%,400px,calc(var(--h,1vh)*58));aspect-ratio:1;min-height:0;container-type:inline-size;border-radius:50%;background:var(--disc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6%;padding:11%;text-align:center}
 .disc svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -43,20 +43,20 @@ body.kb main{position:fixed;inset:0 0 auto;height:calc(var(--h)*100);min-height:
 #pick>.note,#pick>.txt,.fade{transition:opacity .2s,visibility .2s}body.kb #pick>.note,body.kb #pick>.txt,body.kb #hist,.fade.off{opacity:0;visibility:hidden}
 #arc.ease{transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes show{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.95)}}@keyframes gone{to{opacity:0}}
-main,#pray{animation:show .25s backwards}
+main,.pray{animation:show .25s backwards}
 dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:show .22s}
 dialog.bye,dialog.bye::backdrop{animation:gone .14s forwards}
 button{transition:transform .12s,opacity .2s}button:active{transform:scale(.96)}
-#done.off{display:none}#run{min-width:148px}#work .row{width:100%}#parkN{min-height:1.5em}
+#done.off{display:none}#run{min-width:160px}#work .row{width:100%}#parkN{min-height:1.5em}
 /* the timer screen fits one phone screen, so nothing is cut at the bottom and there is no empty scroll */
 @media not all and (orientation:landscape) and (max-height:560px){
  main:has(>#work:not([hidden])){gap:12px}#work{gap:14px}
- #work .disc{width:min(100%,400px,calc(var(--h,1vh)*58),max(230px,calc(var(--h,1vh)*100 - 440px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))))}
+ #work .disc{width:min(100%,400px,calc(var(--h,1vh)*58),max(230px,calc(var(--h,1vh)*100 - 440px - var(--safe-area-inset-top,0px) - var(--sb,var(--safe-area-inset-bottom,0px)))))}
 }
 @media (orientation:landscape) and (max-height:560px){
  body:not(.seeing) main{max-width:920px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 36px;align-content:center;align-items:center;justify-items:center}
  body:not(.seeing) .stage{display:contents}
- body:not(.seeing) .disc{grid-column:1;grid-row:1/span 9;width:min(100%,calc(var(--h,1vh)*100 - 48px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px)))}
+ body:not(.seeing) .disc{grid-column:1;grid-row:1/span 9;width:min(100%,calc(var(--h,1vh)*100 - 48px - var(--safe-area-inset-top,0px) - var(--sb,var(--safe-area-inset-bottom,0px))))}
  #work #parkN{min-height:0}
  body:not(.seeing) main>:not(.stage),body:not(.seeing) .stage>:not(.disc){grid-column:2;margin-block:5px}
 }
@@ -88,7 +88,7 @@ dialog .go{width:100%;background:var(--on);color:var(--disc)}dialog .txt{margin-
 </style>
 <main>
 <header><span id="date"></span><span id="next"></span><button id="gear" data-a="set"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
-<div id="pray" role="status" hidden><p id="prayT"></p><button id="prayed" data-t="prayed"></button></div>
+<div id="pray" class="pray" role="status" hidden><p id="prayT"></p><button id="prayed" data-t="prayed"></button></div>
 <section class="stage" id="pick" hidden>
  <form class="disc" id="form"><h1 id="ask" data-t="ask"></h1><input id="thing" maxlength="90" autocomplete="off" dir="auto" aria-labelledby="ask" data-p="just"></form>
  <div class="row"><button class="go" form="form" data-t="isit"></button></div>
@@ -200,20 +200,23 @@ const shut=(d,then=()=>{})=>{if(!d.open||d.classList.contains('bye'))return;if(c
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,EASE='cubic-bezier(.2,.8,.2,1)',mv=new Map(),vis=e=>e.getClientRects().length>0;
 const view=()=>{const stale=s.thing&&s.day!==dk()&&!s.end;return seeing?seeing:!s.thing||stale?'pick':s.done?'fin':'work'};
 const words2=v=>v==='past'||v==='set'?[$(v),$('hist')]:[...$(v).querySelectorAll('.disc>*'),...$(v).querySelectorAll(':scope>:not(.disc)')];
+// something that leaves fades out where it was, and something new fades in
+const fadeIn=e=>{if(!calm()&&!document.hidden)e.animate([{opacity:0},{}],{duration:220,easing:'ease-out'})};
+function ghost(e,q){const c=e.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.inert=true;c.hidden=false;c.classList.remove('off');c.setAttribute('aria-hidden','true');c.style.cssText=`position:fixed;margin:0;animation:none;pointer-events:none;left:${q.left}px;top:${q.top}px;width:${q.width}px;height:${q.height}px`;document.body.append(c);const a=c.animate([{},{opacity:0}],{duration:130,easing:'linear',fill:'forwards'});a.onfinish=a.oncancel=()=>c.remove()}
 function glide(fn){if(calm()||document.hidden)return fn();const S=()=>{const d=[...document.querySelectorAll('.disc')].find(vis),m=new Map();if(d){m.set('disc',[d,d.getBoundingClientRect()]);for(const e of d.parentNode.children)if(e!==d&&vis(e))m.set(e,[e,e.getBoundingClientRect()]);if(vis($('run')))m.set($('run'),[$('run'),$('run').getBoundingClientRect()])}return m};
- const a=S();for(const x of mv.values())x.cancel();mv.clear();fn();const b=S();for(const[k,[e,n]]of b){const o=a.get(k);if(!o)continue;const q=o[1],run=e.id==='run',dx=k==='disc'||run?q.left+q.width/2-n.left-n.width/2:0,dy=run?0:q.top+q.height/2-n.top-n.height/2,z=k==='disc'?q.width/n.width:1,ps=k==='disc'?n.width/(e.offsetWidth||n.width):1;
+ const a=S(),same=seen,D=[$('done')].map(e=>[e,vis(e)&&e.getBoundingClientRect()]);for(const x of mv.values())x.cancel();mv.clear();fn();const b=S();if(same==='work'&&!$('work').hidden)for(const[e,q]of D){if(q&&!vis(e))ghost(e,q);else if(!q&&vis(e))fadeIn(e)}for(const[k,[e,n]]of b){const o=a.get(k);if(!o)continue;const q=o[1],run=e.id==='run',dx=k==='disc'||run?q.left+q.width/2-n.left-n.width/2:0,dy=run?0:q.top+q.height/2-n.top-n.height/2,z=k==='disc'?q.width/n.width:1,ps=k==='disc'?n.width/(e.offsetWidth||n.width):1;
   if(Math.abs(dx)+Math.abs(dy)<1&&Math.abs(z-1)<.005)continue;const an=e.animate([{transform:`translate(${dx/ps}px,${dy/ps}px) scale(${z})`,transformOrigin:'50% 50%'},{transform:'none',transformOrigin:'50% 50%'}],{duration:320,easing:EASE});mv.set(k,an);an.onfinish=()=>{if(mv.get(k)===an)mv.delete(k)}}}
 const full=v=>v==='past'||v==='set';let seen='',pend=0,outs=[],typeNext=false;const put=(e,x)=>{if(e.textContent!==x)e.textContent=x};
 function draw(now){const v=view();if(pend){if(now===1){clearTimeout(pend);pend=0;paint()}return}
  if(!seen||v===seen||now===1||calm()||document.hidden){paint();return}
- outs=words2(seen);if(seeing&&!full(seen))outs.push(document.querySelector('#'+seen+' .disc'),$('hist'));outs=outs.map(e=>e.animate([{},{opacity:0}],{duration:90,fill:'forwards',easing:'ease-out'}));pend=setTimeout(()=>{pend=0;paint()},60)}
+ outs=words2(seen);if(seeing&&!full(seen))outs.push(document.querySelector('#'+seen+' .disc'),$('hist'));outs=outs.map(e=>e.animate([{},{opacity:0}],{duration:80,fill:'forwards',easing:'linear'}));pend=setTimeout(()=>{pend=0;paint()},75)}
 function paint(){const v=view(),was=seen;seen=v;glide(()=>{show(v);if(typeNext){typeNext=false;if(v==='pick'){$('thing').focus({preventScroll:true});$('thing').select()}}});for(const x of outs)x.cancel();outs=[];
  if(was&&was!==v){scrollTo(0,0);if(full(v))$(v+'T').focus({preventScroll:true});if(!calm()&&!document.hidden){const E=words2(v);if(full(was)&&!full(v))E.push($('hist'),document.querySelector('#'+v+' .disc'));for(const e of E)e.animate([{opacity:0},{}],{duration:240,easing:'ease-out'})}}}
 function show(vw){const n=new Date(),stale=s.thing&&s.day!==dk()&&!s.end,v=vw;
  for(const i of['pick','work','fin'])$(i).hidden=i!==v;for(const i of['past','set'])$(i).hidden=i!==v;$('hist').classList.toggle('off',!!s.end&&!seeing);document.body.classList.toggle('seeing',!!seeing);$('hist').textContent=w(seeing?'back':'open');if(v==='past')past();
  $('date').textContent=n.toLocaleDateString(LC(),{weekday:'long',month:'short',day:'numeric'});
  if(v==='pick'){const k=stale&&!s.done;$('keep').hidden=!k;if(k)$('keep').textContent=w('keep')+s.thing}
- if(v==='work'){$('thing').value='';$('name').textContent=s.thing;$('name').className=s.thing.length>38?'long':'';[15,25,45,60].forEach((m,i)=>{const b=$('len').children[i]||$('len').appendChild(document.createElement('button'));b.dataset.m=m;b.setAttribute('aria-pressed',m===s.len);put(b,w('min')(m))});$('len').classList.toggle('off',!!s.end||s.left!=null&&s.left!==total());for(const i of['done','change'])$(i).classList.toggle('off',!!s.end);$('run').textContent=s.end?w('pause'):s.left!=null&&s.left!==total()?w('cont'):w('go');$('parkN').textContent=say(s.msg)||(s.ideas.length?w('n')(s.ideas.length):'')}
+ if(v==='work'){$('thing').value='';$('name').textContent=s.thing;$('name').className=s.thing.length>38?'long':'';[15,25,45,60].forEach((m,i)=>{const b=$('len').children[i]||$('len').appendChild(document.createElement('button'));b.dataset.m=m;b.setAttribute('aria-pressed',m===s.len);put(b,w('min')(m))});$('len').classList.toggle('off',!!s.end||s.left!=null&&s.left!==total());for(const i of['done','change'])$(i).classList.toggle('off',!!s.end);$('run').textContent=s.end?w('pause'):s.left!=null&&s.left!==total()?w('cont'):w('go');const pt=say(s.msg)||(s.ideas.length?w('n')(s.ideas.length):'');if($('parkN').textContent!==pt){$('parkN').textContent=pt;if(seen===v&&!seeing)fadeIn($('parkN'))}}
  if(v==='fin'){$('finT').textContent=s.thing;$('finT').className=s.thing.length>38?'long':'';$('finS').textContent=s.sec>=60?hm(s.sec)+w('focus'):w('doneS');$('ideasW').hidden=!s.ideas.length;$('ideas').replaceChildren(...s.ideas.map(t=>{const l=document.createElement('li');l.dir='auto';l.textContent=t;return l}))}
  tick()}
 const shift=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return dk(x)};
@@ -230,10 +233,10 @@ function past(){const S=stats(),el=(t,c,x)=>{const e=document.createElement(t);i
 let shown=dk();function tick(){if(pend)return;if(shown!==dk()){shown=dk();draw();return}
  if(!place())$('next').textContent='';else{let x=today().find(q=>q.at>Date.now());if(!x){const d=new Date();d.setDate(d.getDate()+1);x=prayers(d)[0]}put($('next'),pn(x.n)+' '+hhmm(x.at))}
  if(s.end&&left()<=0){if(Date.now()-s.end<3000)beep();stop(['sess'],s.end);return}
- const P=duePrayer();if($('pray').hidden!==!P)glide(()=>{$('pray').hidden=!P;if(P)put($('prayT'),w('pray')(pn(P.n)))});if(P){put($('prayT'),w('pray')(pn(P.n)));if(s.end&&s.held!==dk()+P.n){s.held=dk()+P.n;if(Date.now()-P.at<3000)beep();stop(['held',P.n],Math.max(P.at,s.end-s.from*1000))}}
+ const P=duePrayer();if($('pray').hidden!==!P)glide(()=>{const q=!P&&$('pray').getBoundingClientRect();if(q&&q.width&&!calm()&&!document.hidden)ghost($('pray'),q);$('pray').hidden=!P;if(P)put($('prayT'),w('pray')(pn(P.n)))});if(P){put($('prayT'),w('pray')(pn(P.n)));if(s.end&&s.held!==dk()+P.n){s.held=dk()+P.n;if(Date.now()-P.at<3000)beep();stop(['held',P.n],Math.max(P.at,s.end-s.from*1000))}}
  if(!$('work').hidden){const l=left();put($('clock'),Math.floor(l/60)+':'+p2(l%60));$('arc').classList.toggle('ease',!s.end);$('arc').style.strokeDashoffset=100*(1-l/total());put($('spent'),hm(spent())+w('today'));document.title=s.end?Math.floor(l/60)+':'+p2(l%60)+' One Thing':'One Thing'}}
 // ---- phone app only: reminders that ring when the app is closed, the back button, new versions
-const V=10,CAP=self.Capacitor,NAT=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),LN=NAT&&CAP.Plugins.LocalNotifications,LT=NAT&&CAP.Plugins.LiveTimer;
+const V=11,CAP=self.Capacitor,NAT=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),LN=NAT&&CAP.Plugins.LocalNotifications,LT=NAT&&CAP.Plugins.LiveTimer;
 function wanted(now){const out=[],add=(id,at,title,body,channelId)=>{if(at>now+1000)out.push({id,title,body,channelId,smallIcon:'ic_stat_one',schedule:{at:new Date(at),allowWhileIdle:true}})},days=[0,1,2,3,4,5,6].map(i=>{const d=new Date(now);d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d}),all=days.flatMap(d=>prayers(d));
  if(s.end&&!all.some(p=>p.at>now&&p.at<s.end))add(1,s.end,w('nS'),w('nSb'),'timer');
  if(s.rem.p)all.forEach((p,i)=>add(100+i,p.at,w('nP')(pn(p.n)),w('nPb'),'prayer'));
@@ -283,13 +286,17 @@ if(NAT){$('rem').hidden=false;$('locB').onclick=()=>locate(true);$('upd').onclic
  if(LN)for(const[id,name]of[['timer','Session timer'],['prayer','Prayer times'],['day','Morning question']])LN.createChannel({id,name,importance:id==='day'?4:5,visibility:1,vibration:true}).catch(()=>{});
  const A=CAP.Plugins.App;if(A)A.addListener('backButton',()=>{if($('tp').open)shut($('tp'));else if($('dlg').open)$('stay').click();else if(seeing)$('hist').click();else A.minimizeApp()})}
 // ---- keyboard and turning the phone
-let W0=0,H0=0,kbT=0,guess=0,gT=0;
+let W0=0,H0=0,kbT=0,guess=0,gT=0,kT=0,sb=-1;
+// Android takes the bottom bar's space away while the keyboard is open, a moment before or after the size changes, and gives it back later.
+// That pushed everything down and back up. So the page keeps the space it had, until the phone turns.
+function bar(){const R=document.documentElement,v=parseFloat(R.style.getPropertyValue('--safe-area-inset-bottom'));if(!(v>sb))return;sb=v;R.style.setProperty('--sb',v+'px')}
+new MutationObserver(bar).observe(document.documentElement,{attributes:true,attributeFilter:['style']});bar();
 // the app window shrinks at once when the keyboard opens, so the page starts moving on the tap and nothing gets cut
 function expect(){const k=s.kh;if(guess||document.body.classList.contains('kb')||!k||k[0]!==innerWidth||innerHeight<H0-110)return;guess=k[1];clearTimeout(gT);gT=setTimeout(()=>{if(!guess)return;guess=0;s.kh=null;fit(2)},1200)}
 function fit(force){if(pend){clearTimeout(kbT);kbT=setTimeout(fit,40);return}const w=innerWidth,real=innerHeight,f=document.activeElement,typing=f&&(f.id==='thing'||f.id==='idea');
- if(w!==W0){W0=w;H0=0;guess=0}const was=document.body.classList.contains('kb');if(real>H0||!typing&&!was)H0=real;if(!typing||real<H0-110)guess=0;const h=guess||real;
+ if(w!==W0){W0=w;H0=0;guess=0;sb=-1;document.documentElement.style.removeProperty('--sb');bar()}const was=document.body.classList.contains('kb');if(real>H0||!typing&&!was)H0=real;if(!typing||real<H0-110)guess=0;const h=guess||real;
  document.documentElement.style.setProperty('--h',H0/100+'px');const kb=(typing||was&&force!==1)&&h<H0-110,M=document.querySelector('main'),P=$('pick');
- document.body.classList.toggle('kb',kb);clearTimeout(kbT);if(kb&&typing&&!guess)s.kh=[w,real];if(was&&!kb&&typing&&force!==2)f.blur();
+ document.body.classList.toggle('kb',kb);clearTimeout(kbT);clearTimeout(kT);if(kb&&typing&&!guess)kT=setTimeout(()=>{if(innerHeight===real&&innerWidth===w)s.kh=[w,real]},350);if(was&&!kb&&typing&&force!==2)f.blur();
  // after typing, wait for the keyboard to finish closing before anything changes size
  if(!kb||!typing){M.style.transform=P.style.transform='';if(kb)kbT=setTimeout(()=>fit(1),600);else if(was&&!typing){H0=h;document.documentElement.style.setProperty('--h',H0/100+'px')}return}
  const top=e=>{let y=0;for(;e&&e!==M;e=e.offsetParent)y+=e.offsetTop;return y};
@@ -312,7 +319,7 @@ $('sw').onclick=()=>shut($('dlg'),()=>{const d=s.thing;s.thing='';s.left=null;s.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();if(s.end)awake(true);sync();plan();newer()}});
 $('thing').value=s.draft&&!s.thing?s.draft:'';$('idea').value=s.dIdea||'';
 $('hist').onclick=()=>{seeing=seeing?false:'past';draw()};$('gear').onclick=()=>{seeing=seeing==='set'?false:'set';draw()};
-$('lang').onclick=()=>{s.lang=s.lang==='ar'?'en':'ar';save();words();draw();plan();locRow();named();verRow()};
+$('lang').onclick=()=>{const go=()=>{s.lang=s.lang==='ar'?'en':'ar';save();words();draw();plan();locRow();named();verRow()},M=document.querySelector('main');if(calm())return go();if(M.dataset.sw)return;M.dataset.sw=1;const a=M.animate([{},{opacity:0}],{duration:90,easing:'linear',fill:'forwards'});setTimeout(()=>{delete M.dataset.sw;go();a.cancel();M.animate([{opacity:0},{}],{duration:220,easing:'ease-out'})},95)};
 words();save();if(s.end)awake(true);draw();sync();plan();newer();try{localStorage.removeItem('appTry')}catch(e){}(function beat(){tick();setTimeout(beat,s.end?((s.end-Date.now())%1000+1000)%1000+8:500)})();
 self.oneT={times,PMETH,PM_CC,HANAFI_CC,prayers,hhmm,merge,wanted};
 }
