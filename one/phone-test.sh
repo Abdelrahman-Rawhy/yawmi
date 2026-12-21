@@ -4,6 +4,7 @@ set -e
 P=com.rawhy.onething
 adb root || true; sleep 3; adb wait-for-device
 adb shell setprop persist.sys.timezone Africa/Cairo || true
+adb shell settings put global hide_error_dialogs 1
 adb install -r OneThing.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
@@ -14,7 +15,8 @@ adb shell pidof $P || { adb logcat -d | grep -A30 'FATAL EXCEPTION' ; exit 1; }
 adb logcat -d | grep -iE 'Capacitor/Console|FATAL|reminders' | tail -20 || true
 N=$(adb shell dumpsys alarm | grep -c "$P" || true); echo "alarm lines: $N"
 adb shell dumpsys alarm | grep -B1 -A4 "$P" | head -20 || true
-adb shell input tap 540 1160; sleep 2; adb shell input text 'Stroke%sassignment'; adb shell input keyevent 66; sleep 4
+for i in 1 2 3; do adb shell input tap 540 1110; sleep 3; adb shell input text 'Stroke%sassignment'; sleep 1; adb shell input keyevent 66; sleep 5
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml | grep -q 'text="Start"' && break; done
 adb exec-out screencap -p > s2.png
 # start a session, leave the app, kill it, and look for the countdown in the notification bar
 for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true
