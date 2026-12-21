@@ -5,6 +5,16 @@ P=com.rawhy.onething
 adb root || true; sleep 3; adb wait-for-device
 adb shell setprop persist.sys.timezone Africa/Cairo || true
 adb shell settings put global hide_error_dialogs 1
+# update test: the released app, with the page inside it, must get the page on main by itself
+look(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
+WANT=$(grep -oE '[0-9]+' version.json | head -1)
+if curl -sfL -o old.apk https://github.com/Abdelrahman-Rawhy/yawmi/releases/download/one-thing/OneThing.apk && adb install -r old.apk; then
+ for i in 1 2 3 4; do adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 25; look
+ XY=$(grep -oE '(text|content-desc)="Settings"[^>]*bounds="[^"]*"' u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  ' || true); echo "open $i, settings button: $XY"
+ if [ -n "$XY" ]; then set -- $XY; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; look; fi
+ grep -oE 'text="Version[^"]*"|text="You have[^"]*"' u.xml || true; grep -q "text=\"Version $WANT" u.xml && { echo "UPDATE OK: old app now runs version $WANT"; break; }; done
+ adb uninstall $P || true
+fi
 adb install -r OneThing.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell pm grant $P android.permission.ACCESS_COARSE_LOCATION
@@ -26,9 +36,8 @@ adb shell appops set com.android.shell android:mock_location allow || true
 for p in network fused gps; do adb shell cmd location providers add-test-provider $p || true; adb shell cmd location providers set-test-provider-enabled $p true || true; done
 spot(){ for p in network fused gps; do adb shell cmd location providers set-test-provider-location $p --location 31.2001,29.9187 --accuracy 50 >/dev/null 2>&1 || true; done; }
 ui(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
-press(){ ui; set -- $(grep -oE "text=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
-press 'History and'; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 1; adb shell input swipe 540 1900 540 200 200; sleep 2
-press 'Prayer times for'; for i in 1 2 3 4 5 6 7 8; do spot; sleep 2; done
+press(){ ui; set -- $(grep -oE "(text|content-desc)=\"$1[^>]*bounds=\"[^\"]*\"" u.xml | head -1 | grep -oE '\[[0-9]+,[0-9]+\]' | tr -d '[]' | tr ',\n' '  '); if [ -n "$4" ]; then adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); else echo "not on screen"; fi; sleep 2; }
+press 'Settings'; press 'Prayer times for'; for i in 1 2 3 4 5 6 7 8; do spot; sleep 2; done
 ui; echo "PLACE: $(grep -oE 'text="(Prayer times for|Finding|Location is|Could not|Tap to update)[^"]*"' u.xml | tr '\n' ' ')"
 adb shell dumpsys location | grep -i onething | head -5 || true
 adb exec-out screencap -p > s1.png; python3 - <<'PY' || true
