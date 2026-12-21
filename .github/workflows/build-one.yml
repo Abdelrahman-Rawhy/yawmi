@@ -64,7 +64,7 @@ jobs:
           disable-animations: true
           working-directory: one
           script: bash phone-test.sh
-      - name: Publish release (never "latest": Yawmi updates from that link)
+      - name: Publish release, never as latest, because Yawmi updates from that link
         uses: softprops/action-gh-release@v2
         with:
           tag_name: one-thing

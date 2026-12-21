@@ -23,5 +23,6 @@ for f in('mydayroute.keystore','keystore.properties'):shutil.copy('../android/ap
 sub(M+'AndroidManifest.xml','    <uses-permission android:name="android.permission.INTERNET" />','    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />')
 sub(M+'res/values/styles.xml','<item name="android:background">@drawable/splash</item>','<item name="windowSplashScreenBackground">#0B0B0D</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_one</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>')
 for f in glob.glob(M+'res/drawable*/splash.png'):os.remove(f)
+for f in('MainActivity.java','LiveTimer.java'):shutil.copy('java/'+f,M+'java/com/rawhy/onething/'+f)
 shutil.copytree('res',M+'res',dirs_exist_ok=True)
 print('android ready, 1.'+run)
