@@ -6,7 +6,7 @@ adb root || true; sleep 3; adb wait-for-device
 adb shell setprop persist.sys.timezone Africa/Cairo || true
 adb shell settings put global hide_error_dialogs 1
 # update test: the released app, with the page inside it, must get the page on main by itself
-look(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
+look(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; sleep 3; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true; }
 WANT=$(grep -oE '[0-9]+' version.json | head -1)
 if curl -sfL -o old.apk https://github.com/Abdelrahman-Rawhy/yawmi/releases/download/one-thing/OneThing.apk && adb install -r old.apk; then
  for i in 1 2 3 4; do adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 25; look
