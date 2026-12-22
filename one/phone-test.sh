@@ -49,7 +49,7 @@ for i in range(0,len(d),1000):print('IM2 '+d[i:i+1000])
 PY
 adb shell input keyevent 4; sleep 2
 # the stopwatch: start it, leave the app, kill it, and check that the notification bar counts up
-adb shell input keyevent 4; sleep 2; press 'Stopwatch'; press 'Start'; sleep 4
+press 'Stopwatch'; press 'Start'; sleep 4
 adb shell input keyevent 3; sleep 1; adb shell am kill $P; sleep 6
 adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > s4.png
 adb shell dumpsys notification --noredact > n.txt || true
