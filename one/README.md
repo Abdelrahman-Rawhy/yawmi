@@ -9,6 +9,6 @@ Tests (`tests/`, Python + Playwright): clone this repo to `/home/claude/yawmi`, 
 
 Do not draw or animate the Settings switches with a tiled `radial-gradient` background: it crashed the virtual phone every time (page 9, Dec 21, 2026). The knob is a `::before` that moves with `transform`.
 
-`t12.py` tests the stopwatch.
+`t12.py` tests the stopwatch, `t13.py` the choices after finishing.
 
 Motion tests: `t11.py` (keyboard shake: the bottom bar's space and the window size change at different moments on Android, so the page keeps its bottom space in `--sb`) and `smooth.py` (every screen, frame by frame; near the screen edges it can flag things that are fine). Try a new page on a virtual phone on a separate branch before pushing `version.json` to `main`: phones download it at once.
