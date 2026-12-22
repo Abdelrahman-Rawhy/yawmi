@@ -13,7 +13,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** The running session in the notification bar. Android counts down by itself, so it keeps going when the app is closed. */
+/** The running session in the notification bar. Android counts by itself, so it keeps going when the app is closed. */
 @CapacitorPlugin(name = "LiveTimer")
 public class LiveTimer extends Plugin {
     private static final int ID = 7001;
@@ -24,7 +24,13 @@ public class LiveTimer extends Plugin {
     }
 
     @PluginMethod
-    public void show(PluginCall call) {
+    public void show(PluginCall call) { post(call, false); }
+
+    /** The stopwatch: counts up from "since". */
+    @PluginMethod
+    public void showUp(PluginCall call) { post(call, true); }
+
+    private void post(PluginCall call, boolean up) {
         // optLong reads any kind of number; getDouble returns null for a time in milliseconds
         long end = call.getData().optLong("end", 0), until = call.getData().optLong("until", 0);
         long now = System.currentTimeMillis();
@@ -42,8 +48,8 @@ public class LiveTimer extends Plugin {
             .setSmallIcon(R.drawable.ic_stat_one)
             .setContentTitle(call.getString("title", "One Thing"))
             .setContentText(call.getString("text", ""))
-            .setWhen(end).setShowWhen(true)
-            .setUsesChronometer(true).setChronometerCountDown(true)
+            .setWhen(up ? call.getData().optLong("since", now) : end).setShowWhen(true)
+            .setUsesChronometer(true).setChronometerCountDown(!up)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

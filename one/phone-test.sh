@@ -48,6 +48,15 @@ b=io.BytesIO();Image.open('s1.png').convert('RGB').resize((324,720)).save(b,'JPE
 for i in range(0,len(d),1000):print('IM2 '+d[i:i+1000])
 PY
 adb shell input keyevent 4; sleep 2
+# the stopwatch: start it, leave the app, kill it, and check that the notification bar counts up
+adb shell input keyevent 4; sleep 2; press 'Stopwatch'; press 'Start'; sleep 4
+adb shell input keyevent 3; sleep 1; adb shell am kill $P; sleep 6
+adb shell cmd statusbar expand-notifications; sleep 3; adb exec-out screencap -p > s4.png
+adb shell dumpsys notification --noredact > n.txt || true
+UP=$(grep -c 'chronometerCountDown=Boolean (false)' n.txt || true); echo "stopwatch lines: $UP"; grep -iE 'chronometer' n.txt | head -6 || true
+adb shell cmd statusbar collapse; sleep 1; adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 10
+ui; echo "STOPWATCH AFTER REOPEN: $(grep -oE 'text="[^"]+"' u.xml | tr '\n' ' ')"
+press 'Pause'; press 'Reset'; press '25 min'
 # start a session, leave the app, kill it, and look for the countdown in the notification bar
 for i in 1 2 3 4; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/u.xml > u.xml || true
 Y=$(grep -oE 'text="Start"[^>]*bounds="[^"]*"' u.xml | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ' || true); [ -n "$Y" ] && break; sleep 3; done
@@ -63,9 +72,10 @@ import subprocess
 subprocess.run('pip install -q --break-system-packages pillow',shell=True)
 import site,sys;sys.path.append(site.getusersitepackages())
 from PIL import Image;import base64,io
-I=[Image.open(f).convert('RGB').resize((324,720)) for f in('s1.png','s2.png','s3.png')];c=Image.new('RGB',(992,720));c.paste(I[0],(0,0));c.paste(I[1],(334,0));c.paste(I[2],(668,0));b=io.BytesIO();c.save(b,'JPEG',quality=55)
+I=[Image.open(f).convert('RGB').resize((324,720)) for f in('s4.png','s2.png','s3.png')];c=Image.new('RGB',(992,720));c.paste(I[0],(0,0));c.paste(I[1],(334,0));c.paste(I[2],(668,0));b=io.BytesIO();c.save(b,'JPEG',quality=55)
 d=base64.b64encode(b.getvalue()).decode()
 for i in range(0,len(d),1000):print('IMG '+d[i:i+1000])
 PY
 [ "$N" -gt 5 ] || { echo 'No reminders were scheduled'; exit 1; }
 [ "$L" -gt 0 ] || { echo 'No countdown in the notification bar'; exit 1; }
+[ "$UP" -gt 0 ] || { echo 'The stopwatch does not count up in the notification bar'; exit 1; }
